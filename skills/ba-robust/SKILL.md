@@ -1,0 +1,37 @@
+---
+name: ba-robust
+description: "BigAuto 错误鲁棒性：长实验与远程任务的续跑、超时、限速、暂停，以及会话中断后的交接。Use when the user says 续跑、断了、超时、限速、远程跑实验、后台任务、换个会话继续, or when any BigAuto stage launches long-running work."
+---
+
+# ba-robust：错误鲁棒性
+
+> 路径约定：`third_party/`、`tools/`、`templates/`、`styles/`、`prompts/`、`data/` 相对 BigAuto 仓库根目录（安装时写在项目的 `.bigauto/root`；没有就取本 skill 软链接真实路径的上两级）；`Research/`、`Experiment/`、`Writing/`、`bigauto.yaml` 相对当前研究项目。
+
+飞书「错误鲁棒性」一节目前为空（待补充）。这里先汇总上游已有的做法和 v1 实战踩过的坑，作为默认行为；规则以后按飞书补充为准。
+
+## 上游已有
+
+| 问题 | 用什么 |
+|---|---|
+| 长流程中途失败，续跑从哪开始 | `third_party/aris/tools/run_state.py`（规则见 `third_party/aris/skills/shared-references/resumable-runs.md`）：阶段状态区分 done（执行者写完）和 accepted（评审或确定性检查通过），续跑走到第一个非终态阶段 |
+| 多种子 / 多配置实验排队、OOM 重试、残留 screen | `aris:experiment-queue` |
+| 训练中 NaN、发散、GPU 空闲 | `aris:training-check`、`aris:monitor-experiment` |
+| 会话上下文被压缩或换新会话 | `third_party/hero/skills/session-handoff`（准备交接 → 新会话按交接继续）；`third_party/aris/docs/SESSION_RECOVERY_GUIDE.md` |
+| 长目标中途停滞 | `third_party/hero/skills/goal-pulse`（定时提醒推进） |
+| 无人值守的看门狗 | `third_party/aris/docs/WATCHDOG_GUIDE.md` |
+
+## v1 实战踩过的坑（2026-11-06，四篇稿件补实验时）
+
+- 限速器不能在持有不可重入锁时休眠再递归，会死锁（表现为卡在固定请求数）。
+- Windows 下 python 子进程调 ssh / scp 用管道做 stdout / stderr 会在 sshd 会话里挂死；改用文件句柄，stdin 设 DEVNULL。
+- Windows 长任务不能用 Start-Process（随 SSH 会话被杀），也不能靠 schtasks /SC ONCE（一直排队）；要用保持住的 ssh 会话前台跑。
+- 运行目录和原生记录目录是独占创建的，续跑必须换 attempt 后缀；不要覆盖已有目录。
+- 默认 150 秒读超时会让慢模型触发熔断暂停；按模型实际延迟设超时，超时的位置标 unknown 后单独重发，并在正文写明。
+- 监控脚本按进程名 pgrep 会误报；按保存的 pid 等待。
+
+## 默认行为
+
+1. 长任务一律后台运行，进度写到磁盘（进度文件 + 日志），不靠会话记忆。
+2. 每个位置 / episode 的结果单独落盘，存在即跳过；失败和 unknown 留在分母里并记录原因。
+3. 有暂停文件机制：出现熔断时写暂停文件，人或执行者处理后移走再续跑。
+4. 换会话前用 session-handoff 写交接；新会话先核对磁盘上的实际产物，再继续。

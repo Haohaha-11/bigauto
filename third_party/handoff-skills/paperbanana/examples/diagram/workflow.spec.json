@@ -1,0 +1,42 @@
+{
+  "kind": "diagram",
+  "content_source": "Task specification plus PaperBanana README.md lines 32,43-47; this is the Codex adaptation, not an original-paper result figure.",
+  "caption": "Reference-guided figure generation in the Codex adaptation of PaperBanana. Solid arrows denote the forward workflow; the dashed arrow denotes correction feedback.",
+  "labels": [
+    "Retriever",
+    "Planner",
+    "Stylist",
+    "image_gen",
+    "Critic"
+  ],
+  "edges": [
+    [
+      "Retriever",
+      "Planner",
+      "solid"
+    ],
+    [
+      "Planner",
+      "Stylist",
+      "solid"
+    ],
+    [
+      "Stylist",
+      "image_gen",
+      "solid"
+    ],
+    [
+      "image_gen",
+      "Critic",
+      "solid"
+    ],
+    [
+      "Critic",
+      "image_gen",
+      "dashed"
+    ]
+  ],
+  "aspect_ratio": "16:9",
+  "selected_candidate": 3,
+  "prompt": "Use case: infographic-diagram.\nCreate a publication-style flat academic workflow diagram of this precisely specified Codex adaptation of PaperBanana. Canvas exactly 16:9, requested 2048x1152 pixels, white #FFFFFF background, outer margins 7% on every side. No title and no caption inside the image.\nExactly FIVE rectangular modules, with square corners, arranged in TWO rows: upper row has Retriever, Planner, Stylist from left to right; lower row has image_gen below Stylist at the right, and Critic below Planner at the center. Each label is horizontally centered inside its box. Large legible normal-weight Helvetica-like sans serif letters, dark #243447, consistent size, approximately 60px at 2048px width (legible when reduced to 84mm). Exact text whitelist, each appearing ONCE only: \"Retriever\", \"Planner\", \"Stylist\", \"image_gen\", \"Critic\". Absolutely no other letters, labels, numbers or symbols.\nExactly FOUR solid thin dark #475569 arrows: Retriever -> Planner left to right; Planner -> Stylist left to right; Stylist -> image_gen vertically down; image_gen -> Critic horizontally left. Exactly ONE dashed thin dark #475569 arrow: Critic -> image_gen, routed BELOW the lower row with two right-angle bends, arrowhead entering the bottom of image_gen. This is the correction feedback path. Single arrowhead per arrow. No extra arrows, no bidirectional arrowheads, no line crossings.\nAll five boxes have PURE WHITE #FFFFFF interiors, completely identical to the white canvas. No colored fills. Thin 2px outlines only: blue #27638C for Retriever and Planner, green #427A52 for Stylist, orange #B55232 for image_gen, violet #735C93 for Critic. Square corners. Plenty of whitespace between rows and around the feedback path; balanced compact composition. Pure solid colors only, no gradients, no glass, no 3D, no shadows, no texture, no icons, no robot characters, no decorations. The five modules and five directed edges are the complete authorized content.\nCandidate C. Absolutely flat white-background technical line drawing. Canvas aspect 16:9. Thin lines. NO fill shading, NO vignette, NO gradients even subtle ones. Large clean labels. Exact spelling image_gen with a literal underscore. Do not add anything."
+}

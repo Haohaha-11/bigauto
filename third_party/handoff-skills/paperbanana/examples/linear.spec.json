@@ -1,0 +1,15 @@
+{
+  "kind": "plot",
+  "data_source": "Deterministic mathematical example: y=2*x and y=3*x, x=[0,1,2,3,4]. Not experimental results.",
+  "title": "Analytic example",
+  "x_label": "Time", "x_unit": "s",
+  "y_label": "Distance", "y_unit": "m",
+  "size_mm": [84, 65], "font_family": "DejaVu Serif", "font_size": 8.5,
+  "legend": true, "legend_loc": "upper left", "dpi": 600,
+  "x_ticks": [0,1,2,3,4], "y_ticks": [0,3,6,9,12],
+  "output": "linear",
+  "series": [
+    {"label": "2 m/s", "x": [0,1,2,3,4], "y": [0,2,4,6,8], "color": "#27638C", "marker": "o"},
+    {"label": "3 m/s", "x": [0,1,2,3,4], "y": [0,3,6,9,12], "color": "#B55232", "marker": "s", "linestyle": "--"}
+  ]
+}

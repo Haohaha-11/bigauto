@@ -1,0 +1,6 @@
+interface:
+  display_name: "Requirement Coverage"
+  short_description: "Report which requested items were delivered, changed, or not done."
+  default_prompt: "Use $requirement-coverage to track this spec and report coverage at handoff."
+policy:
+  allow_implicit_invocation: true

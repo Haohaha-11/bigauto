@@ -1,0 +1,6 @@
+interface:
+  display_name: "Clarify First"
+  short_description: "Resolve the forks that change the experiment, then build."
+  default_prompt: "Use $clarify-first before writing this experiment code."
+policy:
+  allow_implicit_invocation: true

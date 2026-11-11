@@ -1,0 +1,11 @@
+# BigAuto 项目状态。字段说明见 skills/bigauto/references/project-layout.md
+project: <name>
+venue: <target venue + year + track, or journal>
+budget:
+  compute: <e.g. 8×H100 for 2 weeks>
+  api: <e.g. no limit / 500 CNY>
+stage: topic
+gates: []
+decisions: []
+pending: []
+rollbacks: []

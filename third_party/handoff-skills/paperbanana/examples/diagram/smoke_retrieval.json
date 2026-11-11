@@ -1,0 +1,42 @@
+[
+  {
+    "id": "ref_160",
+    "score": 32.800588,
+    "image_path": "/root/haojiang/_tools/PaperBanana/data/PaperBananaBench/diagram/images/MASTER Enhancing Large Language Model via Multi-Agent Simulated Teaching_diagram.jpg",
+    "caption": "Figure 1: A multi-agent system-based data augmentation pipeline that simulates three different pedagogical contexts to enhance question-answering datasets. From top to bottom, the scenes are Correction Augmentation, Debatement Augmentation, and Analogical Augmentation. ",
+    "paper_title": "MASTER Enhancing Large Language Model via Multi-Agent Simulated Teaching",
+    "title_source": "additional_info.file_name (filename-derived)",
+    "category": "agent_reasoning",
+    "matched_terms": [
+      "multiagent",
+      "pipeline"
+    ]
+  },
+  {
+    "id": "ref_26",
+    "score": 31.460048,
+    "image_path": "/root/haojiang/_tools/PaperBanana/data/PaperBananaBench/diagram/images/AutoData A Multi-Agent System for Open Web Data Collection_diagram.jpg",
+    "caption": "Figure 1: The overall framework of AutoData. With the input instruction, agents in the research squad collaborate to generate a development blueprint by browsing the web pages. Afterward, the development squad builds the program based on the blueprint and executes the program to obtain the desired dataset. To ensure efficient and effective multi-agent collaboration, we introduce a novel oriented hypergraph cache system, called OHCache, for information sharing. As shown in the figure, plan agent $v _ { 1 }$ sends the message $m _ { 1 }$ to agents $v _ { 2 } , v _ { 3 }$ , and $v _ { 5 }$ , resulting in an oriented hyperedge $e _ { 1 }$ . Next, the web agent $( v _ { 3 } )$ retrieves messages $m _ { 1 }$ and $m _ { 3 }$ from the oriented message hypergraph $\\vec { \\mathcal { G } }$ for decision making. In addition, we design a hyperedge formatter to formalize the agent messages and a local cache system to store valuable artifacts for subsequent agents to retrieve in on-demand manners. ",
+    "paper_title": "AutoData A Multi-Agent System for Open Web Data Collection",
+    "title_source": "additional_info.file_name (filename-derived)",
+    "category": "agent_reasoning",
+    "matched_terms": [
+      "architecture",
+      "multiagent",
+      "pipeline"
+    ]
+  },
+  {
+    "id": "ref_307",
+    "score": 22.314698,
+    "image_path": "/root/haojiang/_tools/PaperBanana/data/PaperBananaBench/diagram/images/Wonder Wins Ways Curiosity-Driven Exploration through Multi-Agent Contextual Calibration_diagram.jpg",
+    "caption": "Figure 1: Workflow of CERMIC. (Left) Illustrates CERMIC’s per-timestep objective. (Right) Depicts the network architecture. By projecting the raw observation $o _ { t }$ into a lower-dimensional embedding $s _ { t }$ , subsequent computations within CERMIC operate on compact representations, contributing to its overall computational efficiency. ",
+    "paper_title": "Wonder Wins Ways Curiosity-Driven Exploration through Multi-Agent Contextual Calibration",
+    "title_source": "additional_info.file_name (filename-derived)",
+    "category": "agent_reasoning",
+    "matched_terms": [
+      "architecture",
+      "multiagent"
+    ]
+  }
+]

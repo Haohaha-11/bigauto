@@ -1,0 +1,102 @@
+{
+  "ai-scientist-v2": {
+    "commit": "96bd51617cfdbb494a9fc283af00fe090edfae48",
+    "files": 34,
+    "repo": "SakanaAI/AI-Scientist-v2"
+  },
+  "anthropic-skills": {
+    "commit": "2c5958ecac7cee2b583967a2c4981d0f4a75c579",
+    "files": 201,
+    "repo": "anthropics/skills"
+  },
+  "anti-defensive-writing": {
+    "commit": "82d31402caa0db1790026824399044538483171b",
+    "files": 14,
+    "repo": "Adkid-Zephyr/anti-defensive-writing-Skill"
+  },
+  "aris": {
+    "commit": "8f493923f28c3f991dcca1287db97aa780d0969b",
+    "files": 554,
+    "repo": "wanshuiyin/Auto-claude-code-research-in-sleep"
+  },
+  "autoresearch-loop": {
+    "commit": "7bddd056dfd0b0ded8360588d8101b1ecb5c0baa",
+    "files": 46,
+    "repo": "uditgoenka/autoresearch"
+  },
+  "awesome-ai4research": {
+    "commit": "087ed53a1ed0e573e5474ea83f6177e414983b73",
+    "files": 1,
+    "repo": "LightChen233/Awesome-AI4Research"
+  },
+  "ccfa": {
+    "commit": "91ca9e2801698466f934b557a75ce46db8ba46b5",
+    "files": 1277,
+    "repo": "mikubaka88/CCFA-Skills"
+  },
+  "claim2evidence": {
+    "commit": "34684f6baa18ce498a8c61d1f4a6e99ba69687e6",
+    "files": 8,
+    "repo": "Gatsby0916/claim2evidence-skill"
+  },
+  "figmirror": {
+    "commit": "11631cc31a3ff9f39e0db661c8e08eb480489803",
+    "files": 174,
+    "repo": "VILA-Lab/FigMirror"
+  },
+  "hero": {
+    "commit": "fa63139e7ebca07f6d6f71319c2cb389581dad8e",
+    "files": 18,
+    "repo": "wanshuiyin/HERO-Anti-OverDefense"
+  },
+  "k-dense-skills": {
+    "commit": "2d2065fb4520fa3f3f2bcf61cff26ec8b7eba4b5",
+    "files": 245,
+    "repo": "K-Dense-AI/scientific-agent-skills"
+  },
+  "karpathy-autoresearch": {
+    "commit": "228791fb499afffb54b46200aca536f79142f117",
+    "files": 2,
+    "repo": "karpathy/autoresearch"
+  },
+  "orchestra-skills": {
+    "commit": "773a52944ba4747a18bd4ae9ade53fff041adcbc",
+    "files": 95,
+    "repo": "Orchestra-Research/AI-Research-SKILLs"
+  },
+  "paperbanana": {
+    "commit": "dafc2d41c10395c8bc37faad26836070fef0add8",
+    "files": 66,
+    "repo": "dwzhu-pku/PaperBanana"
+  },
+  "paperlists": {
+    "commit": "77f216e28dddef8b225a2cbc77532a7737c417d3",
+    "files": 8,
+    "repo": "papercopilot/paperlists"
+  },
+  "papers-cool": {
+    "commit": "b285eea3bf2051ff3ccbabbacbf147c346bb0597",
+    "files": 1,
+    "repo": "bojone/papers.cool"
+  },
+  "research-paper-writing": {
+    "commit": "77e7c2c1ba06f7d71844873147665437a03aac1b",
+    "files": 43,
+    "repo": "Master-cai/Research-Paper-Writing-Skills"
+  },
+  "scholar-forge": {
+    "commit": "350e382c2840ae8fc8f055d49b8dc38851285582",
+    "files": 22,
+    "repo": "hyl-ailab/scholar-forge"
+  },
+  "scienceplots": {
+    "commit": "b9b16959570bd2fbc9ff5118bacc423c3bddd592",
+    "files": 55,
+    "repo": "garrettj403/SciencePlots"
+  },
+  "topconf-gallery": {
+    "commit": "c80eaa3e2881185caa5385cc653aa6150feef70d",
+    "files": 152,
+    "repo": "qwdwqfwq/topconf-paper-figure-gallery"
+  }
+}

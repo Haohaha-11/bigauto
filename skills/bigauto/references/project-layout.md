@@ -1,0 +1,52 @@
+# 项目目录
+
+飞书「调研记录」：文件夹以项目为单位组织，每个项目有三个大文件夹。用 `bash tools/install.sh <dir> --init` 安装 skill 并从 `templates/project/` 初始化（已有文件不覆盖）。
+
+```
+<project>/
+  bigauto.yaml              # 当前环节、过门记录、人的决定、回退记录
+  Research/
+    research-wiki/          # ARIS research-wiki：papers/ ideas/ experiments/ claims/ graph/
+    topic-board.md          # ba-topic
+    convergence.md          # ba-converge
+    deepread.md             # ba-deepread：差异表、质疑我们的论文、领域叙事
+    proposal.md             # ba-deepread：人能看明白、有说服力的故事和 proposal
+  Experiment/               # code 放 GitHub；ckpt 不进 git
+    code/                   # 实验代码（独立 git 仓库或子模块）
+    ckpt/                   # checkpoint，.gitignore
+    pilot/<id>/             # ba-pilot：PILOT.md、冻结数据、脚本、结果
+    main/<exp>/             # ba-main-exp：EXP_CARD.md、脚本、结果
+    support/                # ba-support-exp：REBUTTAL_MATRIX.md 与对应实验
+    FINDINGS.md             # ba-findings
+  Writing/                  # 放 GitHub
+    STORYLINE.md            # 大纲 + intro 主线的各个版本
+    FIGURE_PLAN.md          # 每张图对应哪条 claim / finding
+    paper/                  # 期刊模板与正文（ba-format 初始化）
+    figures/<name>/         # 每张图一个目录：参考、prompt、候选、成品、qa
+    tables/                 # 表的数据与 .tex
+```
+
+ARIS 的产物（`IDEA_REPORT.md`、`refine-logs/`、`EXPERIMENT_PLAN.md`、`EXPERIMENT_LOG.md`、`.aris/`）默认写在项目根目录，保持原样；BigAuto 的文件引用它们，不搬动。
+
+## bigauto.yaml
+
+```yaml
+project: <name>
+venue: <target venue or journal>
+stage: topic | survey | converge | deepread | pilot | main-exp | findings | support-exp | writing
+gates:            # 每过一个门追加一条
+  - stage: converge
+    passed: 2026-11-12
+    evidence: Research/convergence.md
+decisions:        # 人的决定，原话或要点
+  - date: 2026-11-12
+    stage: topic
+    decision: 勾选 T2、T4、T5
+pending:          # 等人拍板的事项
+  - 预实验后：T4 是否按 pilot-02 的结果把场景从 X 改成 Y
+rollbacks:        # 回退记录，见 rollback.md
+  - date: ...
+    from: main-exp
+    to: pilot
+    reason: ...
+```

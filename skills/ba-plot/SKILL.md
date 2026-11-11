@@ -1,0 +1,33 @@
+---
+name: ba-plot
+description: "BigAuto 数据图：先确定范围（参考论文的图）、再确定数据图类型、再按参考风格用库绘制；每张图承载一个对比并有一句 takeaway。Use when the user says 数据图、画结果图、plot、曲线、柱状图、实验图、按某篇论文的风格画, or when ba-findings produces figure-worthy results."
+---
+
+# ba-plot：数据图
+
+> 路径约定：`third_party/`、`tools/`、`templates/`、`styles/`、`prompts/`、`data/` 相对 BigAuto 仓库根目录（安装时写在项目的 `.bigauto/root`；没有就取本 skill 软链接真实路径的上两级）；`Research/`、`Experiment/`、`Writing/`、`bigauto.yaml` 相对当前研究项目。
+
+飞书「图表呈现」：数据图要先阐释每张图分别存在的意义；AI 制数据图信息密度很低，字体用得不好，样式很单一，不够精美。流程：
+
+1. 确定范围；
+2. 确定数据图类型；
+3. 审美……直接借助库绘制。
+
+## 步骤
+
+1. **意义**：在 `Writing/FIGURE_PLAN.md` 写这张图对应的 finding，以及读者应看出的那个对比（谁比谁、随什么变化、在哪里失效）。一张数据图至少承载一个对比（≥2 条序列或 ≥2 个条件）；只有一条曲线的图合并或进附录。
+2. **确定范围（参考图）**：从目标 venue 或同领域高等级论文里找 1–3 张同类结果图作为风格参考（论文 PDF 截图即可；`tools/paper_pool.py search` 找论文）。放进 `Writing/figures/<name>/refs/`。
+3. **确定类型**：按要表达的对比选图型，参考 `ccfa:ccf-visual-composer` 的 `references/plot-inspiration-map.md` 和 `references/figure-design-library.md`；不要默认柱状图和折线图。
+4. **绘制**：
+   - 有参考图时用 `figmirror`（`third_party/figmirror/.claude/skills/figmirror`）：给参考图和数据，Drawer / Reviewer 循环输出可编辑的 matplotlib 脚本和 PDF。
+   - 无参考图时用 `ccfa:ccf-visual-composer` 的 python-plotting 模式（`resources/python/ccfa_plot_recipes.py`），或 `aris:paper-figure`。
+   - 样式底座：`styles/bigauto.mplstyle`（Times、8pt 下限、Okabe-Ito、去顶右脊线）；期刊另有要求时叠加 `third_party/scienceplots` 的对应样式。尺寸用 `tools/bigauto_style.py` 按栏宽出图，不在 LaTeX 里缩放。
+   - 数据只来自 `Experiment/` 下的结果文件，脚本放在 `Writing/figures/<name>/build.py`，能一条命令重画。
+5. **caption**：第一句是 takeaway，第二句写设定（分母、模型、条件），误差注明是什么区间。
+6. **QA**：`python tools/fig_qa.py Writing/paper/main.pdf`；小多图共享坐标轴和图例，空面板不进正文，同一实体全文同色。
+
+## 过门
+
+- 每张图对应 FIGURE_PLAN 中的一个 finding 和一个对比；
+- 脚本可复跑、数据路径可追溯；
+- fig_qa 通过；caption 首句是结论。
