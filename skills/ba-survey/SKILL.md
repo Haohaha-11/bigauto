@@ -18,7 +18,7 @@ description: "BigAuto 调研记录：把读过的文献结构化存进项目 Res
 
 ## 步骤
 
-1. 检索：`aris:research-lit`（综述），`aris:arxiv` / `aris:semantic-scholar` / `aris:openalex`（按来源），`ccfa:ccf-literature-searcher`（需要按 CCF 等级和来源质量筛选时）。顶会已录用论文可先在 `tools/paper_pool.py search` 里查到 OpenReview 链接。
+1. 检索：会议论文先用 `tools/paper_pool.py search`，范围覆盖 AAAI、ACL、CVPR、ECCV、EMNLP、ICCV、ICLR、ICML、NeurIPS、NAACL 及 `venues` 命令列出的其他主要会议；最新发现先从 papers.cool 进入，再用 `aris:arxiv` / `aris:semantic-scholar` / `aris:openalex` 按来源核验；需要按 CCF 等级和来源质量筛选时使用 `ccfa:ccf-literature-searcher`。papers.cool 的页面 URL、访问日期和查询词保留在调研日志里，不能把页面摘要当作唯一证据。
 2. 入库：每篇用 `/research-wiki ingest`，必须带可核验 ID（arXiv ID、DOI 或 OpenReview id）；没有 ID 的不入库。
 3. 精读的论文用 `aris:wiki-enrich` 补全页面里的 TODO 段落。
 4. 每轮调研结束，在 `log.md` 追加一条：这一轮为哪个环节服务、读了哪些、改变了什么判断。

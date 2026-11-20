@@ -1,5 +1,7 @@
 <!-- 需求来源：飞书 BigAuto-Haojiang-1104（https://rcnuzd0npi7g.feishu.cn/wiki/ZMttwijEYiMzySkcOZbcoj6Nntg），2026-11-11 revision 1232 导出。BigAuto 的每个 skill 都对照这里的条目设计；飞书更新后重新导出覆盖本文件。 -->
 
+<!-- 2026-11-20 补充：初步选题的公开检索范围扩展到 AAAI、ACL、CVPR、ECCV、EMNLP、ICCV、ICLR、ICML、NeurIPS、NAACL 及主要会议集合；Paper Copilot 负责会议版图，papers.cool 负责近期发现，arXiv 负责可核验预印本和入库。 -->
+
 # BigAuto 需求：对环节体验的思考（飞书原文）
 
 <callout emoji="🥖">
@@ -17,7 +19,7 @@ Target是形成一个repo，最好再宣传一波。
 **拆解**：
 
 - **广度**：生成不了足够多的候选。我觉得这是范围（质量）的问题，参考物不够多。
-- **品味**：能不能判断哪个值得做。这是最难的，AI 能列 10 个，但排不好序。品味需要外部参照，比如目标会议近两年收录的论文、范例论文（主要以三大会作为公开池）。
+- **品味**：能不能判断哪个值得做。这是最难的，AI 能列 10 个，但排不好序。品味需要外部参照，比如目标会议近两年收录的论文、范例论文（以主要会议公开池为主，按领域补充 AAAI、ACL、CVPR、ECCV、EMNLP、ICCV、ICLR、ICML、NeurIPS 和 NAACL）。
 - **动机**：为什么现在做，怎么证明工作的必要性？
 
 **关键**：范围、参考、有效动机。

@@ -1,15 +1,22 @@
 #!/usr/bin/env python3
-"""Top-venue paper pool built from Paper Copilot (papercopilot/paperlists).
+"""Searchable major-conference paper pool built from Paper Copilot.
 
-The pool is the external reference for topic scope and taste (飞书「初步选题」: 主要三大会作为公开池).
-Personal fields (emails, gender, ORCID, affiliations, author lists) are not kept.
+The pool is the structured venue reference for BigAuto topic scoping. Current papers
+from papers.cool and arXiv remain discovery and primary-preprint sources and are
+recorded through the ba-topic and ba-survey workflows.
 
-  python tools/paper_pool.py fetch  [--venues iclr,icml,nips] [--years 2023-2026]   # raw JSON → cache
-  python tools/paper_pool.py build                                                    # cache → data/pool/top3.jsonl.gz
-  python tools/paper_pool.py search "keyword[|keyword]" [--venue icml] [--year 2025] [--status oral,spotlight] [-n 30]
-  python tools/paper_pool.py stats  "keyword[|keyword]"                               # per venue-year counts, acceptance, tiers, mean rating
+  python tools/paper_pool.py venues
+  python tools/paper_pool.py sources
+  python tools/paper_pool.py fetch [--venues core|all-major|aaai,acl,...] [--years 2023-2026]
+  python tools/paper_pool.py build
+  python tools/paper_pool.py search "keyword[|keyword]" [--venue icml,cvpr] [--year 2025]
+      [--status oral,spotlight] [--source paperlists] [-n 30]
+  python tools/paper_pool.py stats "keyword[|keyword]"
+
+Personal fields such as emails, gender, ORCID, affiliations, and author lists are not
+kept in the normalized pool.
 """
-import argparse, gzip, json, re, statistics, sys, urllib.request
+import argparse, gzip, json, re, shutil, statistics, subprocess, sys, urllib.request
 from collections import defaultdict
 from pathlib import Path
 
@@ -18,7 +25,33 @@ CACHE = Path.home() / ".cache" / "bigauto" / "paperlists"
 POOL = ROOT / "data" / "pool" / "top3.jsonl.gz"
 RAW = "https://raw.githubusercontent.com/papercopilot/paperlists/main/{v}/{v}{y}.json"
 LFS = "https://media.githubusercontent.com/media/papercopilot/paperlists/main/{v}/{v}{y}.json"
-TIER = {"oral": 3, "spotlight": 2, "poster": 1}
+
+# The core set is the default for topic scoping. The larger set exposes the major
+# venues available in Paper Copilot without forcing every project to download all of
+# them. Venue names follow the upstream directory names, so NeurIPS is ``nips``.
+CORE_VENUES = (
+    "aaai", "acl", "cvpr", "eccv", "emnlp", "iccv", "iclr", "icml", "nips", "naacl"
+)
+ALL_MAJOR_VENUES = (
+    "aaai", "acl", "acmmm", "aistats", "colm", "colt", "corl", "cvpr", "eccv",
+    "emnlp", "iccv", "iclr", "icml", "icra", "ijcai", "iros", "kdd", "naacl",
+    "nips", "rss", "siggraph", "uai", "wacv", "www"
+)
+VENUE_LABELS = {
+    "aaai": "AAAI", "acl": "ACL", "acmmm": "ACM MM", "aistats": "AISTATS",
+    "colm": "COLM", "colt": "COLT", "corl": "CoRL", "cvpr": "CVPR",
+    "eccv": "ECCV", "emnlp": "EMNLP", "iccv": "ICCV", "iclr": "ICLR",
+    "icml": "ICML", "icra": "ICRA", "ijcai": "IJCAI", "iros": "IROS",
+    "kdd": "KDD", "naacl": "NAACL", "nips": "NeurIPS", "rss": "RSS",
+    "siggraph": "SIGGRAPH", "uai": "UAI", "wacv": "WACV", "www": "The Web Conference",
+}
+SOURCES = {
+    "paperlists": "structured conference records, venue status, and available review signals",
+    "papers.cool": "current-paper discovery through arXiv category and time views",
+    "arxiv": "primary-preprint verification, IDs, abstracts, and PDFs via aris:arxiv",
+}
+TIER = {"oral": 3, "outstanding": 3, "best": 3, "spotlight": 2, "poster": 1,
+        "technical": 1, "findings": 1, "long": 1, "short": 1, "accept": 1}
 
 
 def years(spec):
@@ -26,13 +59,59 @@ def years(spec):
     return list(range(int(a), int(b or a) + 1))
 
 
+def venues(spec):
+    """Expand a venue selector and reject names unsupported by the upstream pool."""
+    value = (spec or "core").strip().lower()
+    if value in {"core", "default"}:
+        return list(CORE_VENUES)
+    if value in {"all", "all-major", "major"}:
+        return list(ALL_MAJOR_VENUES)
+    selected = [v.strip().lower() for v in value.split(",") if v.strip()]
+    unknown = sorted(set(selected) - set(ALL_MAJOR_VENUES))
+    if unknown:
+        raise SystemExit(f"unsupported venue(s): {', '.join(unknown)}; run `venues` to list supported names")
+    return selected
+
+
+def venue_filter(value):
+    return {v.strip().lower() for v in value.split(",") if v.strip()} if value else set()
+
+
+def text_value(value):
+    if isinstance(value, list):
+        return " ".join(str(item) for item in value)
+    return str(value or "")
+
+
+def download_with_gh(venue, year):
+    """Use an authenticated GitHub CLI when available, then fall back to raw HTTP."""
+    if not shutil.which("gh"):
+        return None
+    endpoint = f"repos/papercopilot/paperlists/contents/{venue}/{venue}{year}.json"
+    try:
+        result = subprocess.run(
+            ["gh", "api", "-H", "Accept: application/vnd.github.raw", endpoint],
+            capture_output=True,
+            timeout=300,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if result.returncode == 0 and result.stdout and not result.stdout.startswith(b"{\"message\""):
+        return result.stdout
+    return None
+
+
 def fetch(args):
     CACHE.mkdir(parents=True, exist_ok=True)
-    for v in args.venues.split(","):
+    for v in venues(args.venues):
         for y in years(args.years):
             out = CACHE / f"{v}{y}.json"
             if out.exists() and out.stat().st_size > 1000:
                 print("cached", out.name); continue
+            data = download_with_gh(v, y)
+            if data:
+                out.write_bytes(data); print("fetched", out.name, f"{len(data)/1e6:.1f}MB", "via gh"); continue
             data = b""
             for url in (RAW, LFS):  # large years are Git LFS pointers on the raw host
                 try:
@@ -67,31 +146,69 @@ def mean_rating(r):
     return None
 
 
+def record_key(record):
+    """Use venue, year, and normalized title to deduplicate source fallbacks."""
+    title = re.sub(r"\W+", " ", text_value(record.get("title", "")).lower()).strip()
+    if title:
+        return record.get("venue"), record.get("year"), title
+    return record.get("venue"), record.get("year"), text_value(record.get("id", "")).lower()
+
+
 def build(args):
     POOL.parent.mkdir(parents=True, exist_ok=True)
     n = 0
+    seen = set()
     with gzip.open(POOL, "wt", encoding="utf-8") as fo:
         for f in sorted(CACHE.glob("*.json")):
-            m = re.match(r"([a-z]+)(\d{4})", f.stem)
+            m = re.fullmatch(r"([a-z0-9]+)(\d{4})", f.stem)
+            if not m:
+                continue
             venue, year = m.group(1), int(m.group(2))
             for r in json.loads(f.read_text(encoding="utf-8")):
-                rec = {"venue": venue, "year": year, "id": r.get("id", ""), "title": r.get("title", "").strip(),
-                       "status": r.get("status", ""), "tier": tier(r.get("status")), "track": r.get("track", ""),
-                       "area": r.get("primary_area", ""), "keywords": r.get("keywords", ""), "tldr": r.get("tldr", ""),
-                       "abstract": (r.get("abstract") or "")[:600], "rating": mean_rating(r),
-                       "n_reviews": len([x for x in (r.get("reviewers") or "").split(";") if x]),
-                       "url": r.get("openreview") or r.get("site", "")}
-                if rec["title"]:
-                    fo.write(json.dumps(rec, ensure_ascii=False) + "\n"); n += 1
-        n += gallery_fallback(fo)
+                status = text_value(r.get("status", ""))
+                award = text_value(r.get("award", ""))
+                rating = mean_rating(r)
+                reviewers = r.get("reviewers") or ""
+                if isinstance(reviewers, list):
+                    n_reviews = len(reviewers)
+                else:
+                    n_reviews = len([x for x in str(reviewers).split(";") if x])
+                rec = {
+                    "venue": venue,
+                    "venue_name": VENUE_LABELS.get(venue, venue.upper()),
+                    "year": year,
+                    "id": text_value(r.get("id", "")),
+                    "title": text_value(r.get("title", "")).strip(),
+                    "status": status,
+                    "award": award,
+                    "tier": max(tier(status), tier(award) if award else 0),
+                    "track": text_value(r.get("track", "")),
+                    "area": text_value(r.get("primary_area", "")),
+                    "keywords": text_value(r.get("keywords", "")),
+                    "tldr": text_value(r.get("tldr", "")),
+                    "abstract": text_value(r.get("abstract", ""))[:600],
+                    "rating": rating,
+                    "n_reviews": n_reviews,
+                    "quality_signal": "review_score" if rating is not None else "venue_status",
+                    "source": "paperlists",
+                    "url": r.get("openreview") or r.get("site", "") or r.get("pdf", ""),
+                }
+                if rec["title"] and record_key(rec) not in seen:
+                    fo.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                    seen.add(record_key(rec))
+                    n += 1
+        n += gallery_fallback(fo, seen)
     print(f"wrote {n} records → {POOL.relative_to(ROOT)} ({POOL.stat().st_size/1e6:.1f}MB)")
 
 
 GALLERY_POOL = ROOT / "third_party" / "topconf-gallery" / "data" / "pool"
-GALLERY_VENUE = {"iclr": "iclr", "icml": "icml", "neurips": "nips"}
+GALLERY_VENUE = {
+    "aaai": "aaai", "acl": "acl", "cvpr": "cvpr", "eccv": "eccv", "iclr": "iclr",
+    "icml": "icml", "neurips": "nips", "nips": "nips",
+}
 
 
-def gallery_fallback(fo):
+def gallery_fallback(fo, seen):
     """Accepted-paper lists from the figure gallery for venue-years missing from the cache (title + link only)."""
     have = {f.stem for f in CACHE.glob("*.json")}
     n = 0
@@ -103,11 +220,15 @@ def gallery_fallback(fo):
         for line in f.read_text(encoding="utf-8").splitlines():
             r = json.loads(line)
             status = (r.get("accept_tier") or r.get("award") or "Accept").strip() or "Accept"
-            rec = {"venue": v, "year": int(y), "id": r.get("id", ""), "title": r.get("title", "").strip(), "status": status,
-                   "tier": max(1, tier(status)), "track": "main", "area": "", "keywords": "", "tldr": "", "abstract": "",
-                   "rating": None, "n_reviews": 0, "url": r.get("page", ""), "source": "gallery-pool"}
-            if rec["title"]:
-                fo.write(json.dumps(rec, ensure_ascii=False) + "\n"); n += 1
+            rec = {"venue": v, "venue_name": VENUE_LABELS.get(v, v.upper()), "year": int(y),
+                   "id": r.get("id", ""), "title": r.get("title", "").strip(), "status": status,
+                   "award": r.get("award", ""), "tier": max(1, tier(status)), "track": "main", "area": "",
+                   "keywords": "", "tldr": "", "abstract": "", "rating": None, "n_reviews": 0,
+                   "quality_signal": "venue_status", "url": r.get("page", ""), "source": "gallery-pool"}
+            if rec["title"] and record_key(rec) not in seen:
+                fo.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                seen.add(record_key(rec))
+                n += 1
         print(f"  fallback {v}{y}: gallery pool (accepted titles only)")
     return n
 
@@ -119,18 +240,23 @@ def load():
 
 
 def match(rec, pat):
-    text = " ".join([rec["title"], rec["keywords"], rec["area"], rec["tldr"], rec["abstract"]])
+    text = " ".join([rec.get("title", ""), rec.get("keywords", ""), rec.get("area", ""),
+                      rec.get("tldr", ""), rec.get("abstract", "")])
     return re.search(pat, text, re.I) is not None
 
 
 def search(args):
     st = {s.strip().lower() for s in args.status.split(",") if s.strip()}
+    vf = venue_filter(args.venue)
+    sf = venue_filter(args.source)
     hits = [r for r in load() if match(r, args.query)
-            and (not args.venue or r["venue"] == args.venue) and (not args.year or r["year"] == args.year)
+            and (not vf or r.get("venue") in vf) and (not args.year or r["year"] == args.year)
+            and (not sf or r.get("source") in sf)
             and (not st or any(s in r["status"].lower() for s in st))]
     hits.sort(key=lambda r: (r["tier"], r["rating"] or 0, r["year"]), reverse=True)
     for r in hits[:args.n]:
-        print(f"[{r['venue']}{r['year']} {r['status']:<9} {r['rating'] if r['rating'] is not None else '-':>4}] {r['title']}  {r['url']}")
+        rating = r['rating'] if r['rating'] is not None else '-'
+        print(f"[{r['venue']}{r['year']} {r.get('source', '-')} {r['status']:<9} {rating:>4}] {r['title']}  {r['url']}")
     print(f"-- {len(hits)} matches", file=sys.stderr)
 
 
@@ -147,15 +273,30 @@ def stats(args):
         print(f"{v:5s} {y}  {len(rs):5d}  {len(acc):8d}  {len(top):9d}  {mr(acc):>21}  {mr(rej):>21}")
 
 
+def list_venues(_args):
+    print("core")
+    print("  " + ", ".join(f"{v} ({VENUE_LABELS[v]})" for v in CORE_VENUES))
+    print("all-major")
+    print("  " + ", ".join(f"{v} ({VENUE_LABELS[v]})" for v in ALL_MAJOR_VENUES))
+
+
+def list_sources(_args):
+    for name, role in SOURCES.items():
+        print(f"{name}: {role}")
+
+
 def main():
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd", required=True)
-    p = sub.add_parser("fetch"); p.add_argument("--venues", default="iclr,icml,nips"); p.add_argument("--years", default="2023-2026")
+    p = sub.add_parser("venues"); p.set_defaults(func=list_venues)
+    p = sub.add_parser("sources"); p.set_defaults(func=list_sources)
+    p = sub.add_parser("fetch"); p.add_argument("--venues", default="core"); p.add_argument("--years", default="2023-2026")
     sub.add_parser("build")
     p = sub.add_parser("search"); p.add_argument("query"); p.add_argument("--venue"); p.add_argument("--year", type=int)
-    p.add_argument("--status", default=""); p.add_argument("-n", type=int, default=30)
+    p.add_argument("--status", default=""); p.add_argument("--source", default=""); p.add_argument("-n", type=int, default=30)
     p = sub.add_parser("stats"); p.add_argument("query")
     a = ap.parse_args()
-    {"fetch": fetch, "build": build, "search": search, "stats": stats}[a.cmd](a)
+    handlers = {"venues": list_venues, "sources": list_sources, "fetch": fetch, "build": build, "search": search, "stats": stats}
+    handlers[a.cmd](a)
 
 
 if __name__ == "__main__":

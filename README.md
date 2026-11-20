@@ -10,7 +10,7 @@
 <p align="center">
   <img alt="skills" src="https://img.shields.io/badge/BigAuto_skills-15-0072B2">
   <img alt="upstream" src="https://img.shields.io/badge/upstream_sources-20%2B-009E73">
-  <img alt="paper pool" src="https://img.shields.io/badge/top--3_paper_pool-53%2C576-E69F00">
+  <img alt="paper pool" src="https://img.shields.io/badge/major--venue_paper_pool-E69F00">
   <img alt="figure refs" src="https://img.shields.io/badge/Figure_1_references-3%2C449-D55E00">
   <img alt="host" src="https://img.shields.io/badge/host-Claude_Code-1F2A37">
   <img alt="visibility" src="https://img.shields.io/badge/repo-private-6B7280">
@@ -67,7 +67,7 @@ BigAuto 不再造一个端到端系统，而是在这些 skill 之上加三样�
 
 | 阶段 | skill | 做什么 | 主要产物 | 你拍板 |
 |---|---|---|---|---|
-| 初步选题 | `ba-topic` | 先用三大会论文池圈定范围，再并行生成候选；另一模型按锚点排序，并做一轮对抗 | `Research/topic-board.md` | 勾选候选 |
+| 初步选题 | `ba-topic` | 先用主要会议论文池、papers.cool 和 arXiv 圈定范围，再并行生成候选；另一模型按锚点排序，并做一轮对抗 | `Research/topic-board.md` | 勾选候选 |
 | 调研记录 | `ba-survey` | 读过的论文进 research-wiki，必须带可核验 ID；后面写相关工作只从这里取 | `Research/research-wiki/` | — |
 | 第一次收敛 | `ba-converge` | 只按算力和数据淘汰；查新只给"可以做 / 谨慎做 / 放弃"三档，判放弃必须点名论文 | `Research/convergence.md` | 确认 2–3 个 |
 | 第二次精读 | `ba-deepread` | 差异表、最可能被拿来质疑我们的论文、领域叙事、proposal | `Research/deepread.md`、`proposal.md` | 确认 proposal |
@@ -92,7 +92,7 @@ BigAuto 不再造一个端到端系统，而是在这些 skill 之上加三样�
 
 **2. 产物落盘，下一环节只读文件。** 选题看板、收敛记录、PILOT 协议、EXP_CARD、FINDINGS、STORYLINE 都有固定模板（`templates/project/`）。会话中断、换模型、换人接手，都从磁盘上的状态继续。
 
-**3. 执行者不给自己打分。** 排序、查新、result-to-claim、模拟审稿都交给另一个模型或全新上下文。评审打分前先用锚点校准：从三大会池里按规则取同领域的高分 Oral 和低分 Reject，避免分数漂在评审者自己的先验上。
+**3. 执行者不给自己打分。** 排序、查新、result-to-claim、模拟审稿都交给另一个模型或全新上下文。评审打分前先用锚点校准：优先从有公开评分的 ICLR、ICML、NeurIPS 池里按规则取同领域的高分 Oral 和低分 Reject，其他会议保留录用状态、track、award 和摘要证据，避免把不同口径的分数混在一起。
 
 **4. 展开，而不是反复认证。**
 
@@ -156,7 +156,7 @@ cd ~/research/my-project && claude
 
 下面是一条典型路径。括号里是 BigAuto 停下来等你的地方。
 
-1. **选题**：BigAuto 先跑 `paper_pool.py stats` 看这个方向在三大会的版图，再调 ARIS `idea-creator` 并行生成十来个候选，交给另一个模型按锚点排序，并对排在前面的做一轮反方论证。产出 `topic-board.md`，每个候选写清范围、参考、动机和对抗意见。（你勾选 3–5 个）
+1. **选题**：BigAuto 先跑 `paper_pool.py stats` 看这个方向在主要会议的版图，再用 papers.cool 扫近期预印本，并用 `aris:arxiv` 核验值得保留的新文。随后调 ARIS `idea-creator` 并行生成十来个候选，交给另一个模型按来源匹配的锚点排序，并对排在前面的做一轮反方论证。产出 `topic-board.md`，每个候选写清范围、参考、动机和对抗意见。（你勾选 3–5 个）
 2. **调研与收敛**：读到的论文都进 `research-wiki`。只按算力和数据淘汰；查新给出三档结论；排序由另一个模型给。（你确认留 2–3 个）
 3. **精读**：差异表、最可能被拿来质疑我们的论文、领域叙事，再经 ARIS `research-refine` 打磨出 proposal。（你确认 proposal）
 4. **预实验**：先把预期和否定标准提交进 `PILOT.md`，再跑；结果对照预期给结论，再像人一样追问效应大小、出现和消失的条件、有没有更简单的解释，并画出 Fig.1 草图。（你定题，或决定调整、回退）
@@ -220,8 +220,9 @@ my-project/
 
 | 命令 | 用途 |
 |---|---|
-| `python tools/paper_pool.py stats "<query>"` | 某个方向在 ICLR / ICML / NeurIPS 各年的数量、录用、Oral+Spotlight 占比和平均分 |
-| `python tools/paper_pool.py search "<query>" --status oral,spotlight` | 列出高等级相关论文，用于定范围、选锚点 |
+| `python tools/paper_pool.py stats "<query>"` | 某个方向在主要会议各年的数量、录用、等级和可用评分信号 |
+| `python tools/paper_pool.py search "<query>" --venue cvpr,iclr,icml,nips` | 按会议、年份和状态列出相关论文，用于定范围、选锚点 |
+| `papers.cool` + `aris:arxiv` | 发现近期预印本，核验 arXiv ID、摘要和 PDF，并进入 research-wiki |
 | `python tools/gallery.py search "<query>" --pattern pipeline` | 按标题和 pattern 检索顶会 Figure 1；`fetch <id>` 下载图片 |
 | `python tools/fig_qa.py paper.pdf --out qa/` | 图内最小字号、物理宽度、裁切，以及逐页拼版 |
 | `python tools/prose_scan.py main.tex` | 禁用词、防御句式、段末 limitation 计数 |
@@ -229,7 +230,7 @@ my-project/
 | `python tools/vendor.py [--only <name>]` | 从上游刷新 `third_party/` 快照 |
 | `python tools/check_refs.py` | 检查 skill 和文档里引用的路径、skill 名都存在 |
 
-论文池的数据来自 Paper Copilot，不含作者、邮箱等个人字段。各会议年份的覆盖情况见 [data/pool/README.md](data/pool/README.md)。
+会议论文池的数据来自 Paper Copilot，不含作者、邮箱等个人字段。papers.cool 和 arXiv 负责近期论文发现与核验。各会议年份的覆盖情况见 [data/pool/README.md](data/pool/README.md)。
 
 ---
 
@@ -247,7 +248,7 @@ my-project/
 | [PaperBanana](https://github.com/dwzhu-pku/PaperBanana) | 7.6k | 参考驱动的出图方法与风格指南 |
 | [FigMirror](https://github.com/VILA-Lab/FigMirror) | 0.6k | 按参考图风格出数据图 |
 | [topconf-paper-figure-gallery](https://github.com/qwdwqfwq/topconf-paper-figure-gallery) | 1.6k | 3,449 张顶会 Figure 1，用作风格参考 |
-| [Paper Copilot / paperlists](https://github.com/papercopilot/paperlists) | 1.0k | 三大会论文、录用状态与审稿统计 |
+| [Paper Copilot / paperlists](https://github.com/papercopilot/paperlists) | 1.0k | 主要会议论文、录用状态与可用审稿统计 |
 | [papers.cool](https://papers.cool) | 0.8k | 每日新文发现 |
 | [anthropics/skills](https://github.com/anthropics/skills) | 193k | pptx / pdf，用于导出可编辑图 |
 | [SciencePlots](https://github.com/garrettj403/SciencePlots) | 9.4k | matplotlib 期刊样式 |
@@ -268,7 +269,7 @@ bigauto/
 ├── third_party/             上游快照（SOURCES.json 收取规则，LOCK.json 版本，各自 UPSTREAM.md）
 ├── templates/project/       研究项目模板
 ├── profiles/default.sh      默认安装清单
-├── data/pool/               三大会论文池（top3.jsonl.gz）
+├── data/pool/               主要会议论文池（top3.jsonl.gz，历史文件名）
 ├── tools/                   安装、快照、论文池、图库、QA、引用检查
 ├── styles/ · prompts/       数据图样式、生图提示词模板
 └── docs/                    problems.md（需求）· landscape.md（能力匹配）· install.md · assets/
