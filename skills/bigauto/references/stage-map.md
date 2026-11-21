@@ -7,7 +7,7 @@
 
 | 环节 | skill | 主路由 | 辅助 | 产物 | 过门 | 人 |
 |---|---|---|---|---|---|---|
-| 初步选题 | ba-topic | `aris:idea-creator`（候选生成 + 可行性门 + 跨模型评审） | `ccfa:ccf-idea-optimizer`（frontier-ideation、research-taste）、`tools/paper_pool.py`（主要会议公开池）、papers.cool（每日新文）、`aris:arxiv`（预印本核验与入库）、`aris:research-review`（对抗一轮） | `Research/topic-board.md` | 每个候选写清范围、参考、动机；经过一轮对抗 | 勾选 |
+| 初步选题 | ba-topic | 执行模型与 DSH 百炼模型独立提案，沿用 `aris:idea-creator` 的发散与可行性检查 | `ccfa:ccf-idea-optimizer`、`tools/paper_pool.py`、papers.cool、`aris:arxiv`、`aris:research-review` | `Research/topic-board.md`、`Research/topic-work/<run>/` | 保留署名与合并记录，独立模型统一排序并反方审查至少前两名 | 勾选 |
 | 调研记录 | ba-survey（贯穿） | `aris:research-wiki`（论文 / idea / 实验 / claim 四类页面 + 关系图） | `aris:research-lit`、`aris:arxiv`、`aris:semantic-scholar`、`aris:openalex`、`ccfa:ccf-literature-searcher` | `Research/research-wiki/` | 每篇有可核验 ID（arXiv / DOI / OpenReview） | — |
 | 第一次收敛 | ba-converge | `aris:novelty-check` + `ccfa:ccf-idea-reviewer`（另一模型评审） | `tools/paper_pool.py stats`、`third_party/aris/skills/shared-references/reviewer-independence.md` | `Research/convergence.md` | 五条收敛标准（见 ba-converge） | 确认 |
 | 第二次精读 | ba-deepread | `aris:research-refine`（→ `refine-logs/FINAL_PROPOSAL.md`） | `aris:research-lit` 精读、`ccfa:ccf-paper-writer` 的 `references/storyline-blueprint.md`、`aris:kill-argument` 思路 | `Research/deepread.md`、`Research/proposal.md` | 四项产出齐全 | 确认 proposal |
