@@ -27,14 +27,14 @@ description: "BigAuto 非数据图（头图、主图/架构图、其它示意图
    - 把候选参考归纳成 2–3 种风格（布局、配色、元素密度、字体），写进 `Writing/figures/<name>/STYLE.md`。PaperBanana 的 `third_party/paperbanana/style_guides/neurips2025_diagram_style_guide.md` 是一份现成的风格总结，可直接对照。
    - 选风格交给评审而不是执行者：在全新上下文里给评审者看参考图和风格描述，按 `third_party/aris/skills/shared-references/taste-calibration.md` 的做法打分；最后**人选定风格**。
 2. **生图（非矢量）**
-   - Codex 本机 image gen：`aris:paper-illustration-image2`（经 Codex app-server 调原生生图），或 `third_party/handoff-skills/paperbanana`（PaperBanana 的 Retriever / Planner / Stylist / Visualizer / Critic 方法，改用 Codex image_gen，不需要 API key）。批量出候选可用 `tools/imagegen_batch.sh`，公共前缀 `prompts/imagegen_common.txt`，模板 `prompts/hero_figure.md`。
+   - Codex 本机 image gen：`aris:paper-illustration-image2`（经 Codex app-server 调原生生图），或 `third_party/handoff-skills/paperbanana`（PaperBanana 的 Retriever / Planner / Stylist / Visualizer / Critic 方法，改用 Codex image_gen，不需要 API key）。批量出图可运行 `bash tools/imagegen_batch.sh Writing/figures/<name> [...]`。每个目录的 `prompt.txt` 要求保存 `candidate-1.png` 至 `candidate-3.png`。脚本从 PATH 或 `CODEX_BIN` 找本机 Codex。公共前缀在 `prompts/imagegen_common.txt`，模板在 `prompts/hero_figure.md`。
    - prompt 里写明：文字白名单（逐字）、模块和箭头列表、所选风格的要点、**只画点名的元素，禁止填充装饰图标**（v1 经验：列图标词汇表会让它往图里塞无关图标）。
    - 每张 2–3 个候选；逐张核对文字拼写、模块数、箭头指向（v1 出过箭头指错的情况），不合格的重生或局部修。
 3. **矢量化（PDF 与 PPT）**
    - 可编辑重建：`ccfa:ccf-visual-composer` 的 editable-reconstruction 模式（`references/architecture-diagram-generation.md`、`references/editable-pptx.md`），或 `third_party/handoff-skills/draw-in-method`（输出原生 PPTX / Draw.io）；PPTX 细节用 `third_party/anthropic-skills/skills/pptx`。
    - 结构简单的流程图也可以用 `aris:figure-spec`（JSON → SVG → PDF）直接出矢量。
    - 最终交付：`<name>.pdf`（入稿）、`<name>.pptx`（可编辑）、原始生图 PNG（留档）。
-4. **QA**：编译后 `python tools/fig_qa.py Writing/paper/main.pdf --out Writing/figures/_qa` 检查图内最小字号、图幅、裁切；再全文看一遍风格是否统一。
+4. **QA**：编译后 `python tools/fig_qa.py Writing/paper/main.pdf --out Writing/figures/_qa --check --expect-figures <正文图数>` 检查图内最小字号、图幅、裁切。全文图片使用同一栏宽时加 `--width-mm <实测栏宽>`。检查报告 `notes` 中需目视确认的图内文字，再通读 PDF 确认风格一致。
 
 ## 过门
 

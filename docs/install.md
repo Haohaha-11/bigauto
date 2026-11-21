@@ -7,11 +7,12 @@ git clone <this repo> ~/bigauto            # 或任意稳定路径；skill 以�
 bash ~/bigauto/tools/install.sh ~/research/my-project --init
 ```
 
-- 所有 skill 以软链接装到 `<project>/.claude/skills/`，不写 `~/.claude`。
+- 所有 skill 以软链接装到 `<project>/.claude/skills/`。ARIS 通过项目内 manifest 和 `<project>/.aris/tools` 定位仓库。
 - ARIS 的 30 个 skill（加自动带上的依赖）经 ARIS 自己的安装器安装，清单在 `<project>/.aris/installed-skills.txt`；卸载 ARIS 部分：`bash ~/bigauto/third_party/aris/tools/install_aris.sh <project> --uninstall`。
 - `--init` 从 `templates/project/` 建好 Research / Experiment / Writing 和 `bigauto.yaml`，已有文件不覆盖。
-- 先看计划不落地：加 `--dry-run`。
+- 先看计划时加 `--dry-run`。目标目录尚不存在时，使用空的临时目录计算 ARIS 安装计划。
 - 安装清单在 `profiles/default.sh`，想多装或少装就改这个文件（或复制一份用 `--profile` 指定）。
+- 在 Windows 的 Git Bash 中，设置 `MSYS=winsymlinks:nativestrict` 以创建原生符号链接。运行 shell 需要具备创建符号链接的权限。
 
 装完在项目目录启动 Claude Code，说"用 bigauto 从选题开始"或直接 `/bigauto`。
 
@@ -41,11 +42,11 @@ claude mcp add codex -s user -- python3 "$HOME/bigauto/third_party/aris/mcp-serv
 | `python tools/gallery.py search "<query>" --pattern pipeline` / `fetch <id>` | 顶会 Figure 1 风格参考 |
 | `python tools/fig_qa.py <paper.pdf> --out <dir>` | 图内最小字号、图幅、裁切、逐页拼版 |
 | `python tools/prose_scan.py <main.tex>` | 禁用词、防御句式、段末 limitation |
-| `bash tools/imagegen_batch.sh` / `python tools/crop.py` | 批量生图候选、裁边并按栏宽标 dpi |
+| `bash tools/imagegen_batch.sh <图目录> [<图目录> ...]` / `python tools/crop.py` | 从各图目录的 `prompt.txt` 批量生成候选、裁边并按栏宽标 dpi |
 | `python tools/vendor.py [--only name]` | 从上游刷新 `third_party/` 快照（规则在 `third_party/SOURCES.json`） |
 | `python tools/check_refs.py` | 检查 skill 和文档里引用的路径都存在 |
 
-Python 工具只用标准库；`fig_qa.py` 需要 `pymupdf` 和 `Pillow`。
+批量生图用 PATH 上的本机 Codex CLI，也可通过 `CODEX_BIN` 指定。图形工具依赖 `PyMuPDF`、`Pillow` 或 `matplotlib`，论文池工具使用标准库。
 
 ## 5. Codex
 

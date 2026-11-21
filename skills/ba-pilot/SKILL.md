@@ -20,13 +20,13 @@ description: "BigAuto 预实验：选题基本确定后做 solid 且保留的小
    - 预期结果，以及**什么结果会否定这个题**（具体数字或现象）；
    - 数据、指标、对照、种子、规模上限；
    - 这张图如果成立，Fig.1 画什么。
-   写完提交（git commit 或记下时间戳），之后不改；要改就另起一个 pilot id。
+   开跑前冻结协议部分，保存 Git 提交号或带时间戳的协议快照。需要改动已冻结的协议时另起一个 pilot id。
 2. **执行**：用 `aris:experiment-bridge` 实现并运行，规模只到能看出现象为止。设计细节可参考 `ccfa:ccf-experiment-designer`。长任务、远程机器按 ba-robust。数据和脚本冻结在 `Experiment/pilot/<id>/`。
 3. **分析（这一步是重点）**：
    - 先对照事先写下的预期和否定标准，给出结论：支持 / 否定 / 现象存在但机制不同 / 看不出。
    - 再像人一样往下问：效应有多大？在哪些条件下出现、哪些条件下消失？有没有更简单的解释？它对 proposal 意味着什么调整？
    - 用 `aris:analyze-results` 出对比表，用 `aris:result-to-claim` 让另一个模型判断结果支持哪些 claim、不支持哪些。
-4. 把分析写进 `PILOT.md` 的"结果与分析"和"对 proposal 的建议"两节，并画出 Fig.1 的草图（数据图走 ba-plot）。
+4. 在同一份 `PILOT.md` 的"结果与分析"和"对 proposal 的建议"两节追加分析，保留已冻结的协议及其记录，并画出 Fig.1 的草图（数据图走 ba-plot）。
 5. 停下来让人决定：定题、调整 proposal，还是按 rollback.md 回退。
 
 ## 过门

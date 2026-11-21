@@ -28,7 +28,7 @@ description: "BigAuto 初步选题：执行模型与百炼模型独立提案，�
 4. **统一排序**：把合并后的完整候选池、共同文献和统一评分规则一次交给未参与提案的模型，可用 `aris:research-review` 或 `ccfa:ccf-idea-reviewer` 的评审流程。评分材料可隐去署名，结果按候选编号回填署名。保留各维分数、权重或比较规则、总排序和理由，按评分明细核算；原稿和评审回执均保留。
    - 评审前先用参照锚定尺度（`third_party/aris/skills/shared-references/taste-calibration.md`）：优先从 ICLR、ICML、NeurIPS 的同一 primary area 取 3 篇高分 Oral/Spotlight 和 3 篇低分 Reject 作为好 / 差锚点。AAAI、ACL、CVPR、ECCV、EMNLP、ICCV、NAACL 等会议没有同样完整的公开评分时，保留其录用状态、track、award 和摘要证据，说明可用的校准范围。
    - 维度参考 `ccfa:ccf-idea-optimizer` 的 `references/research-taste.md`。评审模型须与所有提案模型不同，排序前记录实际模型。评审路由缺失时留待评审。
-5. **对抗一轮**：在独立请求中把高排名候选交给未参与提案的模型，优先选与排序模型也不同的模型。按 `aris:research-review` 的 hard 难度或 `aris:kill-argument` 的攻防结构，给至少前两名写最强反对意见、近作重叠、替代解释和区分实验。把意见和对看板的具体修订写下来，保留原始排序。
+5. **对抗一轮**：在独立请求中把高排名候选交给未参与提案的模型，优先选与排序模型也不同的模型。按 `aris:research-review` 的 hard 难度或 `aris:kill-argument` 的攻防结构，给至少前两名写最强反对意见、近作重叠、替代解释和区分实验。先按候选编号校验回执格式和覆盖范围。回执格式无效时保留原件并拆开重试，回执有效但漏项时只重试缺少的编号。必评候选都有有效意见后，把意见和对看板的具体修订写下来，保留原始排序。
 6. 写 `Research/topic-board.md`（模板 `templates/project/Research/topic-board.md`），停下来让人勾选。新一轮保留历史产物和已记录的人为决定。
 
 ## 产物轨迹

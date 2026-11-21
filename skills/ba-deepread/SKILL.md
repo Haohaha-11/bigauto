@@ -18,8 +18,8 @@ description: "BigAuto 第二次精读：对收敛后的候选做更贴切的调�
 
 ## 步骤
 
-1. 对每个进入预实验的候选，用 `aris:research-lit` 做聚焦检索，最接近的 5–10 篇全文精读并 `aris:wiki-enrich` 补全 wiki 页面。三大会池里同一 primary area 的 Oral/Spotlight 作为"领域前沿"参照（`tools/paper_pool.py search`）。
-2. **差异表**：行 = 最接近的工作，列 = 问题设定 / 方法机制 / 评测与指标 / 结论 / 我们的不同。每格引用 wiki 页面。
+1. 按 `Research/convergence.md` 和人的确认逐个处理候选。用 `aris:research-lit` 做聚焦检索，全文精读最接近的 5–10 篇并用 `aris:wiki-enrich` 补全 wiki 页面，标明正文证据所在章节或页码。用 `tools/paper_pool.py search` 查主要会议中同一研究方向的 Oral/Spotlight 作参照，质量信号按各会议和年份解释。
+2. **差异表**：按候选编号组织。行 = 最接近的工作，列 = 问题设定 / 方法机制 / 评测与指标 / 结论 / 我们的不同。每格引用 wiki 页面。某个候选全文精读不足五篇时，记录缺口并继续查找。
 3. **质疑来源**：在全新上下文里扮演审稿人，只给 proposal 草稿和差异表，让它点名最能威胁我们的论文并写一段质疑（做法参考 `aris:kill-argument` 的攻击备忘录）。
 4. **领域叙事**：按 `ccfa:ccf-paper-writer` 的 `references/storyline-blueprint.md` 写领域起点 → 缺口 → 张力 → 问题 → 洞见。叙事讲领域，不讲本文。
 5. **proposal**：调用 `aris:research-refine` 迭代打磨（输出 `refine-logs/FINAL_PROPOSAL.md`），再按模板压成 `Research/proposal.md`：问题、空白、洞见、机制、要验证的核心 claim、预实验计划（交给 ba-pilot）、预期的 Fig.1。
@@ -31,6 +31,6 @@ description: "BigAuto 第二次精读：对收敛后的候选做更贴切的调�
 
 ## 过门
 
-- 四项产出齐全，差异表 ≥5 行且每格有出处；
+- 四项产出齐全，每个拟进预实验候选的差异表 ≥5 行且每格有出处；
 - 质疑来源点名到具体论文；
 - proposal 能让没参与的人读懂"为什么做、为什么现在、和别人有什么不同"。

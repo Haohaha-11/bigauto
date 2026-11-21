@@ -11,7 +11,7 @@ description: "BigAuto 调研记录：把读过的文献结构化存进项目 Res
 
 ## 存储
 
-用 ARIS 的 `aris:research-wiki`，位置固定在 `Research/research-wiki/`（初始化：`/research-wiki init`，在 `Research/` 下执行）。它已经有我们要的结构：
+用 ARIS 的 `aris:research-wiki`，位置固定在 `Research/research-wiki/`。在项目根目录执行 `python <BigAuto仓库>/third_party/aris/tools/research_wiki.py init Research/research-wiki`。它已经有我们要的结构：
 - `papers/<slug>.md` 一篇一页；`ideas/`、`experiments/`、`claims/` 与论文之间有类型化关系 `graph/edges.jsonl`；
 - `gap_map.md` 记录领域空白，`query_pack.md` 是给选题用的压缩摘要；
 - `log.md` 是只追加的时间线。
@@ -19,7 +19,8 @@ description: "BigAuto 调研记录：把读过的文献结构化存进项目 Res
 ## 步骤
 
 1. 检索：会议论文先用 `tools/paper_pool.py search`，范围覆盖 AAAI、ACL、CVPR、ECCV、EMNLP、ICCV、ICLR、ICML、NeurIPS、NAACL 及 `venues` 命令列出的其他主要会议；最新发现先从 papers.cool 进入，再用 `aris:arxiv` / `aris:semantic-scholar` / `aris:openalex` 按来源核验；需要按 CCF 等级和来源质量筛选时使用 `ccfa:ccf-literature-searcher`。papers.cool 的页面 URL、访问日期和查询词保留在调研日志里，不能把页面摘要当作唯一证据。
-2. 入库：每篇用 `/research-wiki ingest`，必须带可核验 ID（arXiv ID、DOI 或 OpenReview id）；没有 ID 的不入库。
+2. 入库：先核对 wiki 是否已有同一 arXiv ID、DOI 或 OpenReview ID。用 `python <BigAuto仓库>/third_party/aris/tools/research_wiki.py ingest_paper Research/research-wiki --arxiv-id <id>`，批量可用 `sync Research/research-wiki --arxiv-ids <id1,id2>`。同一条目可以补充多个已核验 ID。
+   - 只有 DOI 或 OpenReview ID 时，从出版方或 OpenReview 论坛核对标题、作者、年份、会议，再用 `ingest_paper Research/research-wiki --title <标题> --authors <逗号分隔的作者> --year <年份> --venue <会议>`。有 DOI 时附 `--external-id-doi <doi>`。有 OpenReview ID 时在生成页面的 `external_ids` 下补 `openreview: <id>`、在日志写论坛链接，然后用同一脚本运行 `rebuild_index Research/research-wiki` 和 `rebuild_query_pack Research/research-wiki`。只给核验过的论文入库。
 3. 精读的论文用 `aris:wiki-enrich` 补全页面里的 TODO 段落。
 4. 每轮调研结束，在 `log.md` 追加一条：这一轮为哪个环节服务、读了哪些、改变了什么判断。
 

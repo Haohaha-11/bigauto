@@ -34,7 +34,7 @@ description: "BigAuto 写作：预实验后即开始，先列大纲、再多版�
 3. **intro 多版**：同一条主线写 2–3 版 intro（例如从领域趋势切入 / 从反常现象切入 / 从实际代价切入），每版标注差异，交给人选或合并。intro 第一段讲领域，不讲本文。
 4. **人定故事线**：停下来让人定稿 STORYLINE.md。之后的每一节都对照它写。
 5. **正文**：按 `ccfa:ccf-paper-writer` 或 `aris:paper-write` 逐节写进 `Writing/paper/`；分节写法参考 research-paper-writing。主实验和 findings 回来时更新对应节，不推倒重来。
-6. **去防御**：每写完一节，按 anti-defensive-writing 的规则改一遍，再跑 `python tools/prose_scan.py Writing/paper/main.tex`。保留真实的负结果、分母和协议事实；删掉没有信息量的免责句、段末习惯性 limitation、重复的范围声明。每个 finding 在正文只讲一次。
+6. **去防御**：每写完一节，按 anti-defensive-writing 的规则改一遍，再跑 `python tools/prose_scan.py Writing/paper/main.tex`。交付检查加 `--check`，超出禁用词或段末 limitation 的阈值时命令失败。保留真实的负结果、分母和协议事实；删掉没有信息量的免责句、段末习惯性 limitation、重复的范围声明。每个 finding 在正文只讲一次。
 7. **核对**：数字与表一致（`aris:paper-claim-audit`），引用都在 research-wiki 里且存在（`aris:citation-audit`）。
 
 ## 过门

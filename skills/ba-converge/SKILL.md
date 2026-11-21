@@ -19,9 +19,9 @@ description: "BigAuto 第一次收敛：第一轮调研后把候选收到 2–3 
 
 ## 步骤
 
-1. 读 `Research/topic-board.md` 中人勾选的候选和 `Research/research-wiki/`。
+1. 从 `bigauto.yaml` 的 `decisions` 读取人确认的选题编号，在 `Research/topic-board.md` 查对应候选，并读 `Research/research-wiki/`。用户直接在看板勾选时将决定同步到 `decisions`。两处冲突时先核对人的最新指示，选择仍不清楚时保留待确认项。
 2. **客观淘汰**：逐个核对算力（对照 `bigauto.yaml` 的预算）和数据可得性；淘汰的写明是哪一条事实。
-3. **查新**：对剩下的每个候选跑 `aris:novelty-check`。把它的结论映射成三档：可以做 / 谨慎做 / 放弃。判"放弃"时必须给出一篇已发表论文（标题 + 链接 + 它做了哪部分），否则最多判"谨慎做"。新找到的论文入 research-wiki。
+3. **查新**：对剩下的每个候选跑 `aris:novelty-check`。把它的结论映射成三档：可以做 / 谨慎做 / 放弃。判"放弃"时必须给出一篇已发表论文（标题 + 链接 + 它做了哪部分），否则最多判"谨慎做"。查新档位留给人决定是否继续，客观淘汰表仍按上一步的事实填写。新找到的论文入 research-wiki。
 4. **排序**：用 `ccfa:ccf-idea-reviewer`（或 `aris:research-review`）在全新上下文里排序；评审输入只给候选卡片和 wiki 路径，不给执行者的看法。沿用 ba-topic 的锚点校准。
 5. 写 `Research/convergence.md`（模板 `templates/project/Research/convergence.md`）：保留者、被淘汰者及事实依据、查新结论表、排序与评审者身份、进入预实验的 2–3 个。
 6. 停下来让人确认。
@@ -35,4 +35,4 @@ description: "BigAuto 第一次收敛：第一轮调研后把候选收到 2–3 
 
 ## 之后
 
-进入 ba-deepread（对进入预实验的候选做第二次精读）和 ba-pilot。预实验结果回来后按第 5 条重新排序，写回 `convergence.md` 的"预实验后排序"一节。
+确认收敛后，对拟进入预实验的候选做 ba-deepread。人确认 proposal 后再进入 ba-pilot。预实验结果回来后按第 5 条重新排序，写回 `convergence.md` 的"预实验后排序"一节。

@@ -8,6 +8,7 @@
   Research/
     research-wiki/          # ARIS research-wiki：papers/ ideas/ experiments/ claims/ graph/
     topic-board.md          # ba-topic
+    topic-work/<run>/       # ba-topic 各轮检索、署名初稿与评审回执
     convergence.md          # ba-converge
     deepread.md             # ba-deepread：差异表、质疑我们的论文、领域叙事
     proposal.md             # ba-deepread：人能看明白、有说服力的故事和 proposal
@@ -43,7 +44,7 @@ decisions:        # 人的决定，原话或要点
     stage: topic
     decision: 勾选 T2、T4、T5
 pending:          # 等人拍板的事项
-  - 预实验后：T4 是否按 pilot-02 的结果把场景从 X 改成 Y
+  - "确认是否按 pilot-02 的结果调整 T4（Experiment/pilot/pilot-02/PILOT.md）"
 rollbacks:        # 回退记录，见 rollback.md
   - date: ...
     from: main-exp

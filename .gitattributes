@@ -1,0 +1,3 @@
+/tools/install.sh text eol=lf
+/tools/imagegen_batch.sh text eol=lf
+/profiles/*.sh text eol=lf

@@ -1,33 +1,63 @@
 """BigAuto v1 prose scan: forbidden words, defensive/hedge patterns, paragraph-final limitation sentences.
-Usage: python prose_scan.py file.tex [more.tex ...]   (follows \\input{} relative to each file's dir)"""
-import re, sys
+Follows \\input{} and \\include{} relative to each file's directory."""
+import argparse
+import re
 from pathlib import Path
 FORBID = ["novel", "robust", "comprehensive", "significantly", "we believe", "it is worth noting", "to the best of our knowledge",
           "it should be noted", "note that", "importantly", "interestingly", "clearly", "obviously", "we attempt", "we try to", "cannot be excluded"]
 DEFENSIVE = [r"\bdoes not (constitute|establish|imply|prove|claim)\b", r"\bnot (a|an) (claim|guarantee|proof)\b", r"\bshould not be (interpreted|read|taken)\b",
              r"\bare (merely|only) descriptive\b", r"\bremain(s)? (descriptive|outside|beyond) (the|this)\b", r"\bno (sampling[- ]confidence|universal) \b",
              r"\bwe do not (claim|assert|argue)\b", r"\bcannot (isolate|attribute|establish)\b", r"\brather than\b.*\b(claim|guarantee)", r"\bis not (a|an) (definition|guarantee|claim)\b"]
-def expand(path, seen=None):
-    seen = seen or set(); path = Path(path)
-    if path in seen or not path.exists(): return ""
-    seen.add(path); txt = path.read_text(encoding="utf-8", errors="replace")
-    def rep(m):
-        f = m.group(1); f = f if f.endswith(".tex") else f + ".tex"
-        return "\n" + expand(path.parent / f, seen) + "\n"
-    return re.sub(r"\\input\{([^}]+)\}", rep, txt)
+COMMENTS = re.compile(r"\\.|%[^\r\n]*")
+INPUT = re.compile(r"\\(?:input|include)\s*\{([^}]+)\}")
+
+
+def expand(path, active=None):
+    path = Path(path).resolve()
+    if active is None:
+        active = set()
+    if path in active:
+        raise ValueError(f"cyclic TeX include: {path}")
+    active.add(path)
+    try:
+        text = path.read_text(encoding="utf-8")
+        text = COMMENTS.sub(lambda token: "" if token[0].startswith("%") else token[0], text)
+
+        def replace_include(match):
+            name = match[1].strip()
+            included = path.parent / name
+            if not included.is_file() and included.suffix != ".tex":
+                included = path.parent / (name + ".tex")
+            return "\n" + expand(included, active) + "\n"
+
+        return INPUT.sub(replace_include, text)
+    finally:
+        active.remove(path)
+
+
 def strip(t):
-    t = re.sub(r"(?<!\\)%.*", "", t)
     t = re.sub(r"\\(cite|citep|citet|ref|label|eqref|url|includegraphics|input)\{[^}]*\}", "", t)
     t = re.sub(r"\$[^$]*\$", "$m$", t)
     return t
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("files", nargs="+")
+    parser.add_argument("--check", action="store_true", help="fail on forbidden words or more than two paragraph-tail limitations")
+    args = parser.parse_args()
     tot = {}
-    for f in sys.argv[1:]:
-        t = strip(expand(f)); words = len(re.findall(r"[A-Za-z]+", t))
+    limitation_count = 0
+    for f in args.files:
+        try:
+            t = strip(expand(f))
+        except (OSError, UnicodeError, ValueError) as error:
+            parser.exit(2, f"prose_scan: {error}\n")
+        words = len(re.findall(r"[A-Za-z]+", t))
         print(f"\n##### {f}  ({words} words)")
         for w in FORBID:
             n = len(re.findall(r"\b" + re.escape(w) + r"\b", t, flags=re.I))
-            if n: print(f"  FORBID {w!r}: {n}"); tot[w] = tot.get(w, 0) + n
+            if n:
+                print(f"  FORBID {w!r}: {n}")
+                tot[w] = tot.get(w, 0) + n
         sents = re.split(r"(?<=[.!?])\s+", t)
         for s in sents:
             for pat in DEFENSIVE:
@@ -36,5 +66,10 @@ def main():
         paras = [p for p in re.split(r"\n\s*\n", t) if len(p.split()) > 40]
         lim = [p for p in paras if re.search(r"(limit|cannot|does not|do not|not (establish|imply|claim))[^.]*\.\s*$", p.strip(), flags=re.I)]
         print(f"  paragraphs ending with a limitation/negation: {len(lim)} of {len(paras)}")
+        limitation_count += len(lim)
     print("\nTOTAL FORBID:", tot)
-if __name__ == "__main__": main()
+    return int(args.check and (bool(tot) or limitation_count > 2))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,9 +1,40 @@
-"""Trim near-white margins from a generated PNG, keep a small border, report size/dpi at target width."""
-import sys; from PIL import Image, ImageChops
-src, dst, width_mm = sys.argv[1], sys.argv[2], float(sys.argv[3])
-im = Image.open(src).convert("RGB"); bg = Image.new("RGB", im.size, (255,255,255))
-diff = ImageChops.difference(im, bg).convert("L").point(lambda v: 255 if v > 18 else 0)
-bbox = diff.getbbox(); pad = 24
-box = (max(0,bbox[0]-pad), max(0,bbox[1]-pad), min(im.width,bbox[2]+pad), min(im.height,bbox[3]+pad))
-out = im.crop(box); dpi = out.width / (width_mm/25.4); out.save(dst, dpi=(int(dpi), int(dpi)))
-print(dst, out.size, f"{dpi:.0f} dpi at {width_mm} mm")
+"""Trim near-white PNG margins and report DPI at the target print width."""
+
+import argparse
+import math
+
+from PIL import Image, ImageChops
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("src")
+    parser.add_argument("dst")
+    parser.add_argument("width_mm", type=float)
+    args = parser.parse_args()
+    if not math.isfinite(args.width_mm) or args.width_mm <= 0:
+        parser.error("width_mm must be finite and greater than zero")
+
+    with Image.open(args.src) as source:
+        rgba = source.convert("RGBA")
+    white = Image.new("RGBA", rgba.size, "white")
+    image = Image.alpha_composite(white, rgba).convert("RGB")
+    diff = ImageChops.difference(image, white.convert("RGB")).convert("L")
+    bbox = diff.point(lambda value: 255 if value > 18 else 0).getbbox()
+    if bbox is None:
+        parser.exit(1, "crop: no visible content to crop\n")
+
+    pad = 24
+    left, top, right, bottom = bbox
+    box = (
+        max(0, left - pad), max(0, top - pad),
+        min(image.width, right + pad), min(image.height, bottom + pad),
+    )
+    cropped = image.crop(box)
+    dpi = cropped.width * 25.4 / args.width_mm
+    cropped.save(args.dst, dpi=(dpi, dpi))
+    print(args.dst, cropped.size, f"{dpi:.0f} dpi at {args.width_mm} mm")
+
+
+if __name__ == "__main__":
+    main()

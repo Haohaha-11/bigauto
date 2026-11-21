@@ -12,8 +12,8 @@ description: "BigAuto 格式：先定目标期刊或会议的官方模板并保�
 ## 步骤
 
 1. **定模板**：在 `bigauto.yaml` 写明目标 venue（会议 + 年份 + track，或期刊）。
-   - 会议：从 `third_party/ccfa/ccf-latex-templates/<VENUE>/` 取模板（覆盖 160+ 个 CCF 会议与 ACM / IEEE / Springer 通用模板）；`ccfa:ccf-paper-writer` 的 `references/venue-guides/<venue>.md` 有对应的写作约定。
-   - 期刊或模板库里没有的：以官方作者指南为准，在线核对当年版本（`ccfa:ccf-submission-checker` 要求核对当年官方规则），`third_party/scholar-forge` 的期刊画像流程可参考。
+   - 在线核对目标年份和 track 的官方作者指南与模板，记录来源和日期。会议可用 `third_party/ccfa/ccf-latex-templates/<VENUE>/` 定位对应文件，版式文件与官方发布包有差异时用官方版。`ccfa:ccf-paper-writer` 的 `references/venue-guides/<venue>.md` 有写作约定。
+   - 期刊同样以官方作者指南为准。期刊画像流程可参考 `third_party/scholar-forge`。
    - 初始化到 `Writing/paper/`，先编译通过空模板。
 2. **期刊档案**：在 `Writing/paper/VENUE.md` 记录这个 venue 的硬性要求，至少包括：页数上限（是否含参考文献）、匿名要求、引用格式、摘要字数、关键词数、图内字体建议、源文件结构（例如 Springer 不接受子目录）、是否要求统计检验或可复现声明、AI 使用披露。ba-main-exp 的"统计检验按期刊触发"读这里。
 3. **编译**：`aris:paper-compile`（编译、修错、核对输出）。

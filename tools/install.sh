@@ -8,6 +8,10 @@
 # ARIS skills go through ARIS's installer (third_party/aris/tools/install_aris.sh), which keeps its own
 # manifest in <project>/.aris/ and supports --uninstall.
 set -euo pipefail
+# Git Bash launched from Windows can otherwise pick up Windows sort/find.
+case "$(uname -s)" in
+  MINGW*|MSYS*) export PATH="$(dirname "$BASH"):$PATH" ;;
+esac
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PROJECT="" PROFILE="$ROOT/profiles/default.sh" DRY=false INIT=false
 while [ $# -gt 0 ]; do
@@ -20,7 +24,12 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ -n "$PROJECT" ] || { echo "usage: bash tools/install.sh <project_dir> [--dry-run] [--init]" >&2; exit 2; }
-mkdir -p "$PROJECT"; PROJECT="$(cd "$PROJECT" && pwd)"
+if $DRY && [ ! -e "$PROJECT" ]; then
+  case "$PROJECT" in /*|[A-Za-z]:/*) ;; *) PROJECT="$PWD/$PROJECT" ;; esac
+else
+  $DRY || mkdir -p -- "$PROJECT"
+  PROJECT="$(cd -- "$PROJECT" && pwd)"
+fi
 # shellcheck source=/dev/null
 source "$PROFILE"
 SK="$PROJECT/.claude/skills"
@@ -40,11 +49,32 @@ $DRY || printf '%s\n' "$ROOT" > "$PROJECT/.bigauto/root"
 echo "== BigAuto skills"
 for d in "$ROOT"/skills/*/; do link "${d%/}"; done
 echo "== upstream skills"
-for pat in "${LINK_DIRS[@]}"; do for d in $ROOT/$pat; do [ -d "$d" ] && link "$d"; done; done
+for pat in "${LINK_DIRS[@]}"; do for d in "$ROOT"/$pat; do [ -d "$d" ] && link "$d"; done; done
 echo "== ARIS (${#ARIS_SKILLS[@]} skills via install_aris.sh)"
-ARIS_ARGS=("$PROJECT" --skills "$(IFS=,; echo "${ARIS_SKILLS[*]}")" --platform claude --aris-repo "$ROOT/third_party/aris" --no-doc --quiet)
+aris_scratch="$(mktemp -d)"
+aris_runner="$aris_scratch/install_aris.sh"
+aris_project="$PROJECT"
+trap 'rm -f -- "$aris_runner"; if [ -d "$aris_scratch/project" ]; then rmdir -- "$aris_scratch/project"; fi; rmdir -- "$aris_scratch"' EXIT
+if $DRY && [ ! -d "$PROJECT" ]; then
+  aris_project="$aris_scratch/project"
+  mkdir -- "$aris_project"
+  printf '(dry-run) ARIS previews a new project at %s using an empty temporary directory\n' "$PROJECT"
+fi
+# ARIS records a user-wide fallback pointer even for a project install, and
+# its dry run creates a project lock. Keep the local manifest and real install
+# locking, but avoid those writes for a project-only install or preview.
+if ! awk '
+  /^ensure_global_pointer$/ { print ":"; skipped++; next }
+  /^acquire_lock$/ { print "if ! $DRY_RUN; then acquire_lock; fi"; locked++; next }
+  { print }
+  END { if (skipped != 1 || locked != 1) exit 1 }
+' "$ROOT/third_party/aris/tools/install_aris.sh" > "$aris_runner"; then
+  echo "Cannot prepare the project-local ARIS installer. Check the vendored installer integration." >&2
+  exit 1
+fi
+ARIS_ARGS=("$aris_project" --skills "$(IFS=,; echo "${ARIS_SKILLS[*]}")" --platform claude --aris-repo "$ROOT/third_party/aris" --no-doc --quiet)
 $DRY && ARIS_ARGS+=(--dry-run)
-bash "$ROOT/third_party/aris/tools/install_aris.sh" "${ARIS_ARGS[@]}" </dev/null
+"$BASH" "$aris_runner" "${ARIS_ARGS[@]}" </dev/null
 
 if $INIT; then
   echo "== scaffold project"

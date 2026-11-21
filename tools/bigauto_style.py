@@ -1,6 +1,5 @@
 """BigAuto v1 figure helpers: column widths, style loading, panel labels, Okabe-Ito roles."""
 from pathlib import Path
-import matplotlib as mpl
 import matplotlib.pyplot as plt
 
 STYLE = Path(__file__).resolve().parent.parent / "styles" / "bigauto.mplstyle"
@@ -22,10 +21,10 @@ OKABE_ITO = {
 def use_style():
     plt.style.use(str(STYLE))
 
-def figure(width_key="cas-sc-full", height_ratio=0.45, **kw):
+def figure(width_key="cas-sc-full", height_ratio=0.45, *, width_inches=None, **kw):
     """Create a figure whose width equals the template column width."""
     use_style()
-    w = WIDTHS[width_key]
+    w = WIDTHS[width_key] if width_inches is None else width_inches
     return plt.subplots(figsize=(w, w * height_ratio), **kw)
 
 def panel_label(ax, text, dx=-0.02, dy=1.02):

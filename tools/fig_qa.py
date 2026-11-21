@@ -1,67 +1,140 @@
-"""BigAuto v1 figure QA for a compiled PDF.
+"""Measure embedded figure widths and visible text in a compiled manuscript PDF."""
 
-Usage: python fig_qa.py paper.pdf [--out qa_dir]
-Outputs: contact sheets (6 pages each), per-page min font size of text inside figure regions,
-         figure bounding-box widths in mm, and a qa.json summary.
-Figure regions are detected as page areas with dense vector drawings or embedded images.
-"""
-import sys, json, argparse
+import argparse
+import json
+import math
 from pathlib import Path
+
 import pymupdf
 from PIL import Image
 
-def page_figure_boxes(page):
+PT_TO_MM = 25.4 / 72
+
+
+def sizeable(rect, page):
+    return (
+        60 < rect.width < page.rect.width * 0.95
+        and 24 < rect.height < page.rect.height * 0.95
+    )
+
+
+def vector_form_boxes(page):
+    if not page.get_xobjects():
+        return []
+    drawings = page.get_drawings(extended=True)
     boxes = []
-    for img in page.get_image_info():
-        r = pymupdf.Rect(img["bbox"])
-        if r.width > 60 and r.height > 40:
-            boxes.append(("image", r))
-    # vector drawings: union of many small paths -> cluster by proximity
-    rects = [pymupdf.Rect(d["rect"]) for d in page.get_drawings() if d.get("rect")]
-    rects = [r for r in rects if r.width < page.rect.width * 0.95]
-    if len(rects) >= 30:
-        u = pymupdf.Rect(rects[0])
-        for r in rects[1:]:
-            u |= r
-        if u.width > 60 and u.height > 40:
-            boxes.append(("vector", u))
+    for group, clip in zip(drawings, drawings[1:]):
+        if group["type"] != "group" or clip["type"] != "clip":
+            continue
+        if clip["level"] != group["level"] + 1:
+            continue
+        rect = pymupdf.Rect(group["rect"])
+        # A figure imported as a Form XObject has a group and clipping path
+        # at the embedded size. Internal drawing clips omit the outer padding.
+        if rect != clip["scissor"] or not sizeable(rect, page):
+            continue
+        if any(rect in outer for outer in boxes):
+            continue
+        boxes.append(rect)
     return boxes
 
+
+def page_figure_boxes(page):
+    forms = vector_form_boxes(page)
+    boxes = [("vector", "form", rect) for rect in forms]
+    for image in page.get_image_info():
+        rect = pymupdf.Rect(image["bbox"])
+        if sizeable(rect, page) and not any(rect in form for form in forms):
+            boxes.append(("image", "image", rect))
+    if not boxes:
+        # Direct page drawings have no embedded canvas from which to measure
+        # the exact figure width. Keep clusters as visual QA hints.
+        drawings = page.get_drawings()
+        if len(drawings) >= 30:
+            for rect in page.cluster_drawings(drawings=drawings):
+                if sizeable(rect, page):
+                    boxes.append(("vector", "drawing cluster", rect))
+    return boxes
+
+
 def min_font_in(page, rect):
-    sizes = []
-    for b in page.get_text("dict", clip=rect)["blocks"]:
-        for l in b.get("lines", []):
-            for s in l.get("spans", []):
-                if s["text"].strip():
-                    sizes.append(round(s["size"], 2))
+    sizes = [
+        round(span["size"], 2)
+        for block in page.get_text("dict", clip=rect)["blocks"]
+        for line in block.get("lines", [])
+        for span in line.get("spans", [])
+        if span["text"].strip()
+    ]
     return (min(sizes) if sizes else None, len(sizes))
 
+
+def write_contact_sheets(thumbs, out):
+    for start in range(0, len(thumbs), 6):
+        batch = thumbs[start:start + 6]
+        width = max(image.width for image in batch)
+        height = max(image.height for image in batch)
+        sheet = Image.new("RGB", (width * 3, height * 2), "white")
+        for index, image in enumerate(batch):
+            sheet.paste(image, ((index % 3) * width, (index // 3) * height))
+        sheet.save(out / f"pages_{start + 1:02d}-{start + len(batch):02d}.png")
+
+
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("pdf"); ap.add_argument("--out", default=None); ap.add_argument("--min-pt", type=float, default=7.0)
-    a = ap.parse_args()
-    pdf = Path(a.pdf); out = Path(a.out or pdf.with_suffix("")).resolve(); out.mkdir(parents=True, exist_ok=True)
-    doc = pymupdf.open(pdf)
-    report = {"pdf": str(pdf), "pages": len(doc), "page_size_mm": [round(doc[0].rect.width/72*25.4,1), round(doc[0].rect.height/72*25.4,1)], "figures": [], "fails": []}
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("pdf", type=Path)
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--min-pt", type=float, default=8)
+    parser.add_argument("--width-mm", type=float, help="expected embedded width for all figures")
+    parser.add_argument("--expect-figures", type=int)
+    parser.add_argument("--check", action="store_true", help="exit nonzero when the report lists failures")
+    args = parser.parse_args()
+    for option, value in (("--min-pt", args.min_pt), ("--width-mm", args.width_mm)):
+        if value is not None and (not math.isfinite(value) or value <= 0):
+            parser.error(f"{option} must be finite and greater than zero")
+    if args.expect_figures is not None and args.expect_figures < 0:
+        parser.error("--expect-figures cannot be negative")
+
+    out = (args.out or args.pdf.with_suffix("")).resolve()
+    out.mkdir(parents=True, exist_ok=True)
     thumbs = []
-    for i, page in enumerate(doc):
-        pix = page.get_pixmap(dpi=60); thumbs.append(Image.frombytes("RGB", [pix.width, pix.height], pix.samples))
-        for kind, r in page_figure_boxes(page):
-            mn, n = min_font_in(page, r)
-            entry = {"page": i+1, "kind": kind, "width_mm": round(r.width/72*25.4,1), "height_mm": round(r.height/72*25.4,1), "min_font_pt": mn, "n_text_spans": n}
-            report["figures"].append(entry)
-            if mn is not None and mn < a.min_pt:
-                report["fails"].append(f"p{i+1} {kind}: min font {mn}pt < {a.min_pt}pt")
-            if r.x0 < page.rect.x0 + 20 or r.x1 > page.rect.x1 - 20:
-                report["fails"].append(f"p{i+1} {kind}: figure touches page margin (possible clipping)")
-    w, h = thumbs[0].size
-    for s in range(0, len(thumbs), 6):
-        sheet = Image.new("RGB", (w*3, h*2), "white")
-        for j, im in enumerate(thumbs[s:s+6]):
-            sheet.paste(im, ((j%3)*w, (j//3)*h))
-        sheet.save(out / f"pages_{s+1:02d}-{min(s+6,len(thumbs)):02d}.png")
-    (out / "qa.json").write_text(json.dumps(report, indent=1, ensure_ascii=False))
-    print(json.dumps(report, indent=1, ensure_ascii=False))
+    with pymupdf.open(args.pdf) as document:
+        report = {
+            "pdf": str(args.pdf), "pages": len(document),
+            "page_size_mm": [round(value * PT_TO_MM, 1) for value in (document[0].rect.width, document[0].rect.height)],
+            "figures": [], "fails": [], "notes": [],
+        }
+        for number, page in enumerate(document, start=1):
+            pixmap = page.get_pixmap(dpi=60)
+            thumbs.append(Image.frombytes("RGB", (pixmap.width, pixmap.height), pixmap.samples))
+            for kind, source, rect in page_figure_boxes(page):
+                minimum, spans = min_font_in(page, rect)
+                width_mm = rect.width * PT_TO_MM
+                report["figures"].append({
+                    "page": number, "kind": kind, "source": source,
+                    "width_mm": round(width_mm, 1), "height_mm": round(rect.height * PT_TO_MM, 1),
+                    "min_font_pt": minimum, "n_text_spans": spans,
+                })
+                location = f"p{number} {kind}"
+                if minimum is None:
+                    report["notes"].append(f"{location}: no extractable text; visually verify typography")
+                elif minimum < args.min_pt:
+                    report["fails"].append(f"{location}: min font {minimum:g}pt < {args.min_pt:g}pt")
+                if rect.x0 < page.rect.x0 + 20 or rect.x1 > page.rect.x1 - 20:
+                    report["fails"].append(f"{location}: figure touches page margin (possible clipping)")
+                if args.width_mm is not None:
+                    if source == "drawing cluster":
+                        report["fails"].append(f"{location}: cannot measure exact width of a drawing cluster")
+                    elif abs(width_mm - args.width_mm) > 0.5:
+                        report["fails"].append(f"{location}: width {width_mm:.1f}mm differs from {args.width_mm:g}mm")
+    if args.expect_figures is not None and len(report["figures"]) != args.expect_figures:
+        report["fails"].append(f"found {len(report['figures'])} figures, expected {args.expect_figures}")
+
+    write_contact_sheets(thumbs, out)
+    result = json.dumps(report, indent=2, ensure_ascii=False)
+    (out / "qa.json").write_text(result + "\n", encoding="utf-8")
+    print(result)
+    return int(args.check and bool(report["fails"]))
+
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
