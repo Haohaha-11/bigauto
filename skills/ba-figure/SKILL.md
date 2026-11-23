@@ -20,8 +20,9 @@ description: "BigAuto 非数据图：用选定的参考图直接指导 Codex 生
 ## 步骤
 
 1. **定风格（参考范围）**
-   - 用户已经指了参考图时，直接采用。否则用 `python tools/gallery.py search "<关键词>" --pattern <p> --min-year 2024` 找与当前图用途相近的候选。头图可查 `teaser` / `conceptual`，方法图可查 `architecture` / `pipeline`。用 `python tools/gallery.py fetch <id>...` 取图，比较后由用户选定风格。需要独立比较时，见 `third_party/aris/skills/shared-references/taste-calibration.md`。
-   - 在 `Writing/figures/<name>/STYLE.md` 记下选中的参考图和具体借鉴点，例如“同构分面让两例可比，彩框和放大窗直接标出证据”。参考里的论文内容和结果不移植到当前研究。
+   - 参考随项目走。换科研项目时，先读当前项目的方法、已有结果或可核验示例，为这张图重新找参考。用户为当前项目指定了参考图，或明确说要沿用旧图时，直接采用。继续修同一张图时复用已经选定的参考。
+   - 用 `python tools/gallery.py search "<领域 + 图的用途>" --pattern <p> --min-year 2024` 找候选，并用 `python tools/gallery.py fetch <id>...` 取图。头图可查 `teaser` / `conceptual`，方法图可查 `architecture` / `pipeline`。画廊覆盖不足时，从当前领域论文的原文取相关图。看实际图面，比较它如何呈现当前项目的证据，再给用户选风格。需要独立比较时，见 `third_party/aris/skills/shared-references/taste-calibration.md`。
+   - 在 `Writing/figures/<name>/STYLE.md` 记下参考的出处、图号或画廊 ID，以及具体借鉴点。例如“用荧光标记直接指向原句，按同样的列逐项比较三种判定”。参考里的论文内容和结果不移植到当前研究。跨项目示例见 [PiVoT 引用核验图](references/cross-project-example.md)。
 2. **把参考图送进生图**
    - 用当前会话的 Codex 原生生图，将选定的图片文件作为实际视觉输入。Claude 可经 `aris:paper-illustration-image2` 调本机 Codex，确认生成会话确实读到了图。若后端只能收文字或图片未读到，换能传图的入口，或明确标注所得仅为文字草稿。文件名、链接和风格笔记是溯源材料。
    - 用 `prompts/hero_figure.md` 写短 prompt，交代读者要理解的问题、案例和科研上必须准确的关系。保留关键名称、因果顺序、数据出处等必要约束，构图、分面、配色、插图与批注按参考和内容发挥。首版先判断方向，确有必要再比较多个候选。
