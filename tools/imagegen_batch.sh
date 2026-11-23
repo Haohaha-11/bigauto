@@ -1,17 +1,36 @@
 #!/usr/bin/env bash
 
 usage() {
-  echo 'Usage: bash tools/imagegen_batch.sh FIGURE_DIR [FIGURE_DIR ...]'
+  echo 'Usage: bash tools/imagegen_batch.sh [--reference IMAGE ...] FIGURE_DIR [FIGURE_DIR ...]'
+  echo 'Provide --reference once per image to attach the same style references to these runs.'
   echo 'Each directory needs a prompt.txt requesting candidate-1.png through candidate-3.png.'
 }
 
+if [[ ${1:-} == --help || ${1:-} == -h ]]; then
+  usage
+  exit 0
+fi
+
+references=()
+reference_args=()
+while [[ ${1:-} == --reference ]]; do
+  if [[ $# -lt 2 || ! -s $2 || ! -f $2 || ! -r $2 ]]; then
+    echo 'Each --reference needs a readable, nonempty image file.' >&2
+    exit 2
+  fi
+  # Resolve before changing to each figure directory.
+  parent=$(cd -- "$(dirname -- "$2")" && pwd -P) || exit 2
+  reference="$parent/$(basename -- "$2")"
+  references+=("$reference")
+  reference_args+=(--image "$reference")
+  shift 2
+done
+if [[ ${1:-} == -- ]]; then
+  shift
+fi
 if [[ $# -eq 0 ]]; then
   usage >&2
   exit 2
-fi
-if [[ $1 == --help || $1 == -h ]]; then
-  usage
-  exit 0
 fi
 
 codex_bin="${CODEX_BIN:-codex}"
@@ -60,10 +79,24 @@ run_figure() (
     exit 1
   fi
   trap 'rmdir -- "$lock"' EXIT
-  digest=$(printf '%s' "$prompt" | "${checksum[@]}") || exit 1
+  # The same prompt with a changed reference must produce a fresh candidate set.
+  reference_hashes=()
+  for reference in "${references[@]}"; do
+    reference_hash=$("${checksum[@]}" < "$reference") || exit 1
+    reference_hashes+=("${reference_hash%% *}")
+  done
+  if (( ${#references[@]} )); then
+    prompt="Use the attached images as visual style inputs to native image generation."$'\n\n'"$prompt"
+  fi
+  digest=$({
+    printf '%s' "$prompt"
+    if (( ${#reference_hashes[@]} )); then
+      printf '\0%s' "${reference_hashes[@]}"
+    fi
+  } | "${checksum[@]}") || exit 1
   digest=${digest%% *}
   if [[ -f $stamp && $(<"$stamp") == "$digest" ]] && complete; then
-    echo "$directory: three candidates already verified for this prompt"
+    echo "$directory: three candidates already verified for these inputs"
     exit 0
   fi
 
@@ -81,7 +114,7 @@ run_figure() (
     echo "$directory: previous outputs saved in $backup"
   fi
 
-  if ! "$codex_bin" exec --sandbox workspace-write -C "$PWD" --skip-git-repo-check -- "$prompt" \
+  if ! "$codex_bin" exec --sandbox workspace-write -C "$PWD" --skip-git-repo-check "${reference_args[@]}" -- "$prompt" \
       </dev/null >run.log 2>&1; then
     echo "$directory: local Codex failed; see run.log" >&2
     exit 1
