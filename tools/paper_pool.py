@@ -16,7 +16,7 @@ recorded through the ba-topic and ba-survey workflows.
 Personal fields such as emails, gender, ORCID, affiliations, and author lists are not
 kept in the normalized pool.
 """
-import argparse, gzip, io, json, re, shutil, statistics, subprocess, sys, urllib.request
+import argparse, gzip, io, json, math, re, shutil, statistics, subprocess, sys, urllib.request
 from collections import defaultdict
 from contextlib import contextmanager
 from pathlib import Path
@@ -57,8 +57,13 @@ TIER = {"oral": 3, "outstanding": 3, "best": 3, "spotlight": 2, "poster": 1,
 
 
 def years(spec):
-    a, _, b = spec.partition("-")
-    return list(range(int(a), int(b or a) + 1))
+    match = re.fullmatch(r"(\d{4})(?:-(\d{4}))?", spec.strip())
+    if not match:
+        raise SystemExit("years must be YYYY or YYYY-YYYY")
+    first, last = int(match[1]), int(match[2] or match[1])
+    if first > last:
+        raise SystemExit("year range must start before it ends")
+    return list(range(first, last + 1))
 
 
 def venues(spec):
@@ -176,8 +181,18 @@ def mean_rating(r):
                 v = json.loads(v)
             except ValueError:
                 continue
-        if isinstance(v, list) and v:
-            return round(float(v[0]), 2)
+        # Upstream averages may be scalars or metric lists; preserve the first
+        # metric convention instead of averaging unrelated review dimensions.
+        if isinstance(v, list):
+            v = v[0] if v else None
+        if isinstance(v, bool):
+            continue
+        try:
+            value = float(v)
+        except (TypeError, ValueError, OverflowError):
+            continue
+        if math.isfinite(value):
+            return round(value, 2)
     return None
 
 

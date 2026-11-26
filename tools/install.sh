@@ -14,24 +14,42 @@ case "$(uname -s)" in
 esac
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PROJECT="" PROFILE="$ROOT/profiles/default.sh" DRY=false INIT=false
+usage_error() { echo "安装参数错误：$*" >&2; exit 2; }
 while [ $# -gt 0 ]; do
   case "$1" in
-    --profile) PROFILE="$2"; shift 2 ;;
+    --profile)
+      [ $# -ge 2 ] && [ -n "$2" ] && [[ "$2" != --* ]] || usage_error "--profile 需要配置文件路径"
+      PROFILE="$2"; shift 2 ;;
     --dry-run) DRY=true; shift ;;
     --init) INIT=true; shift ;;
     -h|--help) sed -n 2,9p "$0"; exit 0 ;;
-    *) PROJECT="$1"; shift ;;
+    --)
+      shift
+      [ $# -eq 1 ] && [ -z "$PROJECT" ] || usage_error "只能指定一个项目目录"
+      PROJECT="$1"; shift ;;
+    -*) usage_error "未知选项 $1" ;;
+    *)
+      [ -z "$PROJECT" ] || usage_error "只能指定一个项目目录"
+      PROJECT="$1"; shift ;;
   esac
 done
-[ -n "$PROJECT" ] || { echo "usage: bash tools/install.sh <project_dir> [--dry-run] [--init]" >&2; exit 2; }
+[ -n "$PROJECT" ] || usage_error "需要项目目录；用 --help 查看用法"
+[ -f "$PROFILE" ] && [ -r "$PROFILE" ] || usage_error "无法读取配置文件 $PROFILE"
+# Validate the profile before creating any project files.
+# shellcheck source=/dev/null
+source "$PROFILE" || usage_error "配置文件执行失败：$PROFILE"
+for array_name in ARIS_SKILLS LINK_DIRS; do
+  declaration="$(declare -p "$array_name" 2>/dev/null)" || usage_error "配置缺少数组 $array_name"
+  [[ "$declaration" == "declare -a "* ]] || usage_error "$array_name 必须是数组"
+done
+[ "${#ARIS_SKILLS[@]}" -gt 0 ] || usage_error "ARIS_SKILLS 不能为空"
+[ ! -e "$PROJECT" ] || [ -d "$PROJECT" ] || usage_error "项目路径不是目录：$PROJECT"
 if $DRY && [ ! -e "$PROJECT" ]; then
   case "$PROJECT" in /*|[A-Za-z]:/*) ;; *) PROJECT="$PWD/$PROJECT" ;; esac
 else
   $DRY || mkdir -p -- "$PROJECT"
   PROJECT="$(cd -- "$PROJECT" && pwd)"
 fi
-# shellcheck source=/dev/null
-source "$PROFILE"
 SK="$PROJECT/.claude/skills"
 run() { if $DRY; then echo "(dry-run) $*"; else "$@"; fi; }
 

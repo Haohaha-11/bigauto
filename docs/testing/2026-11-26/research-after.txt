@@ -1,0 +1,21 @@
+test_fetch_replaces_invalid_cache_then_reuses_valid_small_cache (test_paper_pool.PaperPoolBuildTests.test_fetch_replaces_invalid_cache_then_reuses_valid_small_cache) ... ok
+test_malformed_cache_does_not_replace_existing_snapshot (test_paper_pool.PaperPoolBuildTests.test_malformed_cache_does_not_replace_existing_snapshot) ... ok
+test_multi_year_gallery_uses_cache_for_only_the_available_year (test_paper_pool.PaperPoolBuildTests.test_multi_year_gallery_uses_cache_for_only_the_available_year) ... ok
+test_cache_build_search_keeps_papers_with_missing_scores (test_research_pool.ResearchPoolRegressionTests.test_cache_build_search_keeps_papers_with_missing_scores) ... -- 3 matches
+ok
+test_rating_variants_and_missing_values (test_research_pool.ResearchPoolRegressionTests.test_rating_variants_and_missing_values) ... ok
+test_years_validate_before_fetching (test_research_pool.ResearchPoolRegressionTests.test_years_validate_before_fetching) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.088s
+
+OK
+fetched acl2024.json 0.0MB via gh
+cached acl2024.json
+  fallback acl2024: gallery pool (accepted titles only)
+  fallback acl2025: gallery pool (accepted titles only)
+wrote 4 records �� <TEMP>\tmpuzoho91s\papers.jsonl.gz (0.0MB)
+  fallback acl2024: gallery pool (accepted titles only)
+  fallback acl2025: gallery pool (accepted titles only)
+wrote 4 records �� <TEMP>\tmpuzoho91s\papers.jsonl.gz (0.0MB)
+wrote 3 records �� <TEMP>\tmpkx6drv65\pool.jsonl.gz (0.0MB)

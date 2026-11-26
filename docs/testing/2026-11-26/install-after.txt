@@ -1,0 +1,13 @@
+test_dry_run_new_target_has_no_side_effects (test_install.InstallContractTests.test_dry_run_new_target_has_no_side_effects) ... ok
+test_help_has_no_side_effects (test_install.InstallContractTests.test_help_has_no_side_effects) ... ok
+test_incomplete_profile_rejected_before_mkdir (test_install.InstallContractTests.test_incomplete_profile_rejected_before_mkdir) ... ok
+test_init_and_repeat_preserve_project_work (test_install.InstallContractTests.test_init_and_repeat_preserve_project_work) ... ok
+test_missing_profile_argument_explains_error (test_install.InstallContractTests.test_missing_profile_argument_explains_error) ... ok
+test_missing_profile_rejected_before_mkdir (test_install.InstallContractTests.test_missing_profile_rejected_before_mkdir) ... ok
+test_two_project_paths_rejected_without_writes (test_install.InstallContractTests.test_two_project_paths_rejected_without_writes) ... ok
+test_unknown_option_rejected_without_writes (test_install.InstallContractTests.test_unknown_option_rejected_without_writes) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 92.854s
+
+OK

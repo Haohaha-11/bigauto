@@ -39,6 +39,7 @@ gates:            # 每过一个门追加一条
   - stage: converge
     passed: 2026-11-12
     evidence: Research/convergence.md
+    status: active  # 回退后受影响的记录保留并标为 superseded
 decisions:        # 人的决定，原话或要点
   - date: 2026-11-12
     stage: topic
@@ -51,3 +52,5 @@ rollbacks:        # 回退记录，见 rollback.md
     to: pilot
     reason: ...
 ```
+
+恢复旧项目时，缺少 `status` 不表示可以直接复用：先核对回退记录及当前输入和证据版本。`decisions` 同样保留历史，失效决定标为 `superseded` 并注明原因；只有对当前版本仍有效的决定才能解除等待。

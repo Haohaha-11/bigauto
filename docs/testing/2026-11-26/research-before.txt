@@ -1,0 +1,149 @@
+test_cache_build_search_keeps_papers_with_missing_scores (test_research_pool.ResearchPoolRegressionTests.test_cache_build_search_keeps_papers_with_missing_scores) ... ERROR
+test_rating_variants_and_missing_values (test_research_pool.ResearchPoolRegressionTests.test_rating_variants_and_missing_values) ...
+  test_rating_variants_and_missing_values (test_research_pool.ResearchPoolRegressionTests.test_rating_variants_and_missing_values) (raw=4.5) ... FAIL
+  test_rating_variants_and_missing_values (test_research_pool.ResearchPoolRegressionTests.test_rating_variants_and_missing_values) (raw='4.5') ... FAIL
+  test_rating_variants_and_missing_values (test_research_pool.ResearchPoolRegressionTests.test_rating_variants_and_missing_values) (raw=['N/A']) ... ERROR
+  test_rating_variants_and_missing_values (test_research_pool.ResearchPoolRegressionTests.test_rating_variants_and_missing_values) (raw=[None]) ... ERROR
+  test_rating_variants_and_missing_values (test_research_pool.ResearchPoolRegressionTests.test_rating_variants_and_missing_values) (raw=[True]) ... FAIL
+  test_rating_variants_and_missing_values (test_research_pool.ResearchPoolRegressionTests.test_rating_variants_and_missing_values) (raw=['NaN']) ... FAIL
+  test_rating_variants_and_missing_values (test_research_pool.ResearchPoolRegressionTests.test_rating_variants_and_missing_values) (raw=['Infinity']) ... FAIL
+test_rating_variants_and_missing_values (test_research_pool.ResearchPoolRegressionTests.test_rating_variants_and_missing_values) ... FAIL
+test_years_validate_before_fetching (test_research_pool.ResearchPoolRegressionTests.test_years_validate_before_fetching) ...
+  test_years_validate_before_fetching (test_research_pool.ResearchPoolRegressionTests.test_years_validate_before_fetching) (value='2026-2023') ... FAIL
+  test_years_validate_before_fetching (test_research_pool.ResearchPoolRegressionTests.test_years_validate_before_fetching) (value='oops') ... ERROR
+  test_years_validate_before_fetching (test_research_pool.ResearchPoolRegressionTests.test_years_validate_before_fetching) (value='2024-') ... FAIL
+  test_years_validate_before_fetching (test_research_pool.ResearchPoolRegressionTests.test_years_validate_before_fetching) (value='2024-2025-2026') ... ERROR
+
+======================================================================
+ERROR: test_cache_build_search_keeps_papers_with_missing_scores (test_research_pool.ResearchPoolRegressionTests.test_cache_build_search_keeps_papers_with_missing_scores)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tested-checkout>\tests\test_research_pool.py", line 38, in test_cache_build_search_keeps_papers_with_missing_scores
+    paper_pool.build(SimpleNamespace(cache=cache,output=pool))
+  File "<tested-checkout>\tools\paper_pool.py", line 199, in build
+    n = write_pool(args.cache, fo)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<tested-checkout>\tools\paper_pool.py", line 221, in write_pool
+    rating = mean_rating(r)
+             ^^^^^^^^^^^^^^
+  File "<tested-checkout>\tools\paper_pool.py", line 180, in mean_rating
+    return round(float(v[0]), 2)
+                 ^^^^^^^^^^^
+ValueError: could not convert string to float: 'N/A'
+
+======================================================================
+ERROR: test_rating_variants_and_missing_values (test_research_pool.ResearchPoolRegressionTests.test_rating_variants_and_missing_values) (raw=['N/A'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tested-checkout>\tests\test_research_pool.py", line 18, in test_rating_variants_and_missing_values
+    self.assertEqual(paper_pool.mean_rating({"rating_avg": raw, "recommendation_avg": [3.5]}), 3.5)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<tested-checkout>\tools\paper_pool.py", line 180, in mean_rating
+    return round(float(v[0]), 2)
+                 ^^^^^^^^^^^
+ValueError: could not convert string to float: 'N/A'
+
+======================================================================
+ERROR: test_rating_variants_and_missing_values (test_research_pool.ResearchPoolRegressionTests.test_rating_variants_and_missing_values) (raw=[None])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tested-checkout>\tests\test_research_pool.py", line 18, in test_rating_variants_and_missing_values
+    self.assertEqual(paper_pool.mean_rating({"rating_avg": raw, "recommendation_avg": [3.5]}), 3.5)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<tested-checkout>\tools\paper_pool.py", line 180, in mean_rating
+    return round(float(v[0]), 2)
+                 ^^^^^^^^^^^
+TypeError: float() argument must be a string or a real number, not 'NoneType'
+
+======================================================================
+ERROR: test_years_validate_before_fetching (test_research_pool.ResearchPoolRegressionTests.test_years_validate_before_fetching) (value='oops')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tested-checkout>\tests\test_research_pool.py", line 26, in test_years_validate_before_fetching
+    paper_pool.years(value)
+  File "<tested-checkout>\tools\paper_pool.py", line 61, in years
+    return list(range(int(a), int(b or a) + 1))
+                      ^^^^^^
+ValueError: invalid literal for int() with base 10: 'oops'
+
+======================================================================
+ERROR: test_years_validate_before_fetching (test_research_pool.ResearchPoolRegressionTests.test_years_validate_before_fetching) (value='2024-2025-2026')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tested-checkout>\tests\test_research_pool.py", line 26, in test_years_validate_before_fetching
+    paper_pool.years(value)
+  File "<tested-checkout>\tools\paper_pool.py", line 61, in years
+    return list(range(int(a), int(b or a) + 1))
+                              ^^^^^^^^^^^
+ValueError: invalid literal for int() with base 10: '2025-2026'
+
+======================================================================
+FAIL: test_rating_variants_and_missing_values (test_research_pool.ResearchPoolRegressionTests.test_rating_variants_and_missing_values) (raw=4.5)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tested-checkout>\tests\test_research_pool.py", line 15, in test_rating_variants_and_missing_values
+    self.assertEqual(paper_pool.mean_rating({"rating_avg": raw}), 4.5)
+AssertionError: None != 4.5
+
+======================================================================
+FAIL: test_rating_variants_and_missing_values (test_research_pool.ResearchPoolRegressionTests.test_rating_variants_and_missing_values) (raw='4.5')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tested-checkout>\tests\test_research_pool.py", line 15, in test_rating_variants_and_missing_values
+    self.assertEqual(paper_pool.mean_rating({"rating_avg": raw}), 4.5)
+AssertionError: None != 4.5
+
+======================================================================
+FAIL: test_rating_variants_and_missing_values (test_research_pool.ResearchPoolRegressionTests.test_rating_variants_and_missing_values) (raw=[True])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tested-checkout>\tests\test_research_pool.py", line 18, in test_rating_variants_and_missing_values
+    self.assertEqual(paper_pool.mean_rating({"rating_avg": raw, "recommendation_avg": [3.5]}), 3.5)
+AssertionError: 1.0 != 3.5
+
+======================================================================
+FAIL: test_rating_variants_and_missing_values (test_research_pool.ResearchPoolRegressionTests.test_rating_variants_and_missing_values) (raw=['NaN'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tested-checkout>\tests\test_research_pool.py", line 18, in test_rating_variants_and_missing_values
+    self.assertEqual(paper_pool.mean_rating({"rating_avg": raw, "recommendation_avg": [3.5]}), 3.5)
+AssertionError: nan != 3.5
+
+======================================================================
+FAIL: test_rating_variants_and_missing_values (test_research_pool.ResearchPoolRegressionTests.test_rating_variants_and_missing_values) (raw=['Infinity'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tested-checkout>\tests\test_research_pool.py", line 18, in test_rating_variants_and_missing_values
+    self.assertEqual(paper_pool.mean_rating({"rating_avg": raw, "recommendation_avg": [3.5]}), 3.5)
+AssertionError: inf != 3.5
+
+======================================================================
+FAIL: test_rating_variants_and_missing_values (test_research_pool.ResearchPoolRegressionTests.test_rating_variants_and_missing_values)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tested-checkout>\tests\test_research_pool.py", line 19, in test_rating_variants_and_missing_values
+    self.assertIsNone(paper_pool.mean_rating({"rating_avg": ["NaN"]}))
+AssertionError: nan is not None
+
+======================================================================
+FAIL: test_years_validate_before_fetching (test_research_pool.ResearchPoolRegressionTests.test_years_validate_before_fetching) (value='2026-2023')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tested-checkout>\tests\test_research_pool.py", line 25, in test_years_validate_before_fetching
+    with self.subTest(value=value), self.assertRaises(SystemExit):
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: SystemExit not raised
+
+======================================================================
+FAIL: test_years_validate_before_fetching (test_research_pool.ResearchPoolRegressionTests.test_years_validate_before_fetching) (value='2024-')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tested-checkout>\tests\test_research_pool.py", line 25, in test_years_validate_before_fetching
+    with self.subTest(value=value), self.assertRaises(SystemExit):
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: SystemExit not raised
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.013s
+
+FAILED (failures=8, errors=5)

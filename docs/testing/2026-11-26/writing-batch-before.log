@@ -1,0 +1,35 @@
+test_changed_prompt_keeps_previous_run_log (test_visual_batch.BatchTests.test_changed_prompt_keeps_previous_run_log) ... FAIL
+test_corrupted_cached_candidate_is_not_skipped (test_visual_batch.BatchTests.test_corrupted_cached_candidate_is_not_skipped) ... FAIL
+test_partial_and_cli_failure_never_stamp_success (test_visual_batch.BatchTests.test_partial_and_cli_failure_never_stamp_success) ... ok
+test_text_named_png_must_fail (test_visual_batch.BatchTests.test_text_named_png_must_fail) ... FAIL
+test_valid_images_skip_then_changed_reference_regenerates (test_visual_batch.BatchTests.test_valid_images_skip_then_changed_reference_regenerates) ... ok
+
+======================================================================
+FAIL: test_changed_prompt_keeps_previous_run_log (test_visual_batch.BatchTests.test_changed_prompt_keeps_previous_run_log)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tested-checkout>\tests\test_visual_batch.py", line 69, in test_changed_prompt_keeps_previous_run_log
+    self.assertTrue((backup/'run.log').exists())
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_corrupted_cached_candidate_is_not_skipped (test_visual_batch.BatchTests.test_corrupted_cached_candidate_is_not_skipped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tested-checkout>\tests\test_visual_batch.py", line 63, in test_corrupted_cached_candidate_is_not_skipped
+    self.assertEqual((self.figure/'calls.txt').read_text().count('run'),2)
+AssertionError: 1 != 2
+
+======================================================================
+FAIL: test_text_named_png_must_fail (test_visual_batch.BatchTests.test_text_named_png_must_fail)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tested-checkout>\tests\test_visual_batch.py", line 41, in test_text_named_png_must_fail
+    self.assertEqual(result.returncode,1,result.stdout+result.stderr)
+AssertionError: 0 != 1 : <TEMP>/tmpt5sx7bl5/figure space: three candidates generated
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 6.406s
+
+FAILED (failures=3)

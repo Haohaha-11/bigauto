@@ -1,0 +1,66 @@
+{
+  "fixture_only": true,
+  "network_used": false,
+  "page_count": 1,
+  "passed": true,
+  "commands": [
+    {
+      "args": [
+        "init",
+        "<tested-checkout>rts\\research-wiki-fixture"
+      ],
+      "exit_code": 0,
+      "stdout": "Research wiki initialized at <tested-checkout>rts\\research-wiki-fixture\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "ingest_paper",
+        "<tested-checkout>rts\\research-wiki-fixture",
+        "--title",
+        "Synthetic Evidence Fixture",
+        "--authors",
+        "Test Author",
+        "--year",
+        "2025",
+        "--venue",
+        "TEST-ONLY",
+        "--external-id-doi",
+        "10.0000/test-only"
+      ],
+      "exit_code": 0,
+      "stdout": "query_pack.md rebuilt: 159 chars\nPaper ingested: <tested-checkout>rts\\research-wiki-fixture\\papers\\author2025_synthetic_evidence_fixture.md\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "ingest_paper",
+        "<tested-checkout>rts\\research-wiki-fixture",
+        "--title",
+        "Synthetic Evidence Fixture",
+        "--authors",
+        "Test Author",
+        "--year",
+        "2025",
+        "--venue",
+        "TEST-ONLY",
+        "--external-id-doi",
+        "10.0000/test-only"
+      ],
+      "exit_code": 0,
+      "stdout": "Paper already ingested: author2025_synthetic_evidence_fixture.md (slug dedup) — skipping.\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "ingest_paper",
+        "<tested-checkout>rts\\research-wiki-fixture",
+        "--title",
+        "Incomplete fixture"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"<tested-checkout>\\third_party\\aris\\tools\\research_wiki.py\", line 1745, in <module>\n    main()\n  File \"<tested-checkout>\\third_party\\aris\\tools\\research_wiki.py\", line 1680, in main\n    ingest_paper(args.wiki_root,\n  File \"<tested-checkout>\\third_party\\aris\\tools\\research_wiki.py\", line 832, in ingest_paper\n    raise RuntimeError(\"Manual ingest requires --title, --authors, and --year \"\nRuntimeError: Manual ingest requires --title, --authors, and --year when --arxiv-id is not supplied.\n"
+    }
+  ]
+}

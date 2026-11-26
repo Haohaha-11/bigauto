@@ -1,0 +1,10 @@
+test_changed_prompt_keeps_previous_run_log (test_visual_batch.BatchTests.test_changed_prompt_keeps_previous_run_log) ... ok
+test_corrupted_cached_candidate_is_not_skipped (test_visual_batch.BatchTests.test_corrupted_cached_candidate_is_not_skipped) ... ok
+test_partial_and_cli_failure_never_stamp_success (test_visual_batch.BatchTests.test_partial_and_cli_failure_never_stamp_success) ... ok
+test_text_named_png_must_fail (test_visual_batch.BatchTests.test_text_named_png_must_fail) ... ok
+test_valid_images_skip_then_changed_reference_regenerates (test_visual_batch.BatchTests.test_valid_images_skip_then_changed_reference_regenerates) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 11.406s
+
+OK

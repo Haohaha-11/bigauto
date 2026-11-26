@@ -1,0 +1,20 @@
+test_changed_artifact_blocks_resume (test_experiment_review.ExperimentReviewTests.test_changed_artifact_blocks_resume) ... ok
+test_changed_frozen_input_blocks_resume_without_rewriting_state (test_experiment_review.ExperimentReviewTests.test_changed_frozen_input_blocks_resume_without_rewriting_state) ... ok
+test_changed_review_blocks_resume (test_experiment_review.ExperimentReviewTests.test_changed_review_blocks_resume) ... ok
+test_done_and_failed_remain_resume_targets (test_experiment_review.ExperimentReviewTests.test_done_and_failed_remain_resume_targets) ... ok
+test_failed_cannot_be_accepted (test_experiment_review.ExperimentReviewTests.test_failed_cannot_be_accepted) ... ok
+test_legacy_acceptance_does_not_silently_skip (test_experiment_review.ExperimentReviewTests.test_legacy_acceptance_does_not_silently_skip) ... ok
+test_missing_artifact_cannot_be_accepted (test_experiment_review.ExperimentReviewTests.test_missing_artifact_cannot_be_accepted) ... ok
+test_missing_review_cannot_be_accepted (test_experiment_review.ExperimentReviewTests.test_missing_review_cannot_be_accepted) ... ok
+test_outside_project_evidence_is_refused (test_experiment_review.ExperimentReviewTests.test_outside_project_evidence_is_refused) ... ok
+test_partial_and_no_do_not_pass (test_experiment_review.ExperimentReviewTests.test_partial_and_no_do_not_pass) ... ok
+test_provisional_is_not_accepted_even_if_upstream_policy_advances (test_experiment_review.ExperimentReviewTests.test_provisional_is_not_accepted_even_if_upstream_policy_advances) ... ok
+test_same_family_self_review_is_refused (test_experiment_review.ExperimentReviewTests.test_same_family_self_review_is_refused) ... ok
+test_unreviewed_primary_artifact_does_not_pass (test_experiment_review.ExperimentReviewTests.test_unreviewed_primary_artifact_does_not_pass) ... ok
+test_valid_evidence_advances_to_main (test_experiment_review.ExperimentReviewTests.test_valid_evidence_advances_to_main) ... ok
+test_wrong_stage_does_not_pass (test_experiment_review.ExperimentReviewTests.test_wrong_stage_does_not_pass) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.538s
+
+OK

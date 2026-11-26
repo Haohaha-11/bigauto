@@ -1,0 +1,145 @@
+{
+  "baseline": "321b103ad8dfca3bb471726305ebb0d37763580e",
+  "source": "<original-checkout>",
+  "tested_copy": "<tested-checkout>",
+  "tests": 48,
+  "test_exitcode": 0,
+  "files": [
+    {
+      "path": "skills/ba-converge/SKILL.md",
+      "before_sha256": "c87decb05456904abb388c94840d6b6a1841aa474beca1c304666e7e301d2d7d",
+      "after_sha256": "2a3c6b9ce9a252ff86e5447590270750d98a7b7d2b7f7d69a197d67073496a83"
+    },
+    {
+      "path": "skills/ba-deepread/SKILL.md",
+      "before_sha256": "f5addfee3a7cd0e925f29ac9103760d0d839cf3f6ac86caacae7d739b6eec7d3",
+      "after_sha256": "aa58adfe962c9c05505fbb9011397e5384ad3eeb677e85d219eeea35905d64b3"
+    },
+    {
+      "path": "skills/ba-figure/SKILL.md",
+      "before_sha256": "715b588e83897a1278c2ff2931dee04df9b01e540cb4537dc953694962782195",
+      "after_sha256": "deab5c2bd3c1ff9dbb2c0f451b0e424ae6c573b15ba6fb576def698893b10277"
+    },
+    {
+      "path": "skills/ba-findings/SKILL.md",
+      "before_sha256": "a37ddd842698172177a3f1a228880cbf9908d632d383c8ca925c9d028d663ed6",
+      "after_sha256": "bea90ba9b549ed4e6ccb4bf375df20cb5288703105524c87816eb6a22acb6d28"
+    },
+    {
+      "path": "skills/ba-main-exp/SKILL.md",
+      "before_sha256": "0616d9007a5a59e569c0d76d91a3aef5834a18c33101c483754fbf3a49431a4f",
+      "after_sha256": "3884cf32e66422f9bf29247f2ce7a0397b38d8e6daba65fae9abf40dfb25035a"
+    },
+    {
+      "path": "skills/ba-plot/SKILL.md",
+      "before_sha256": "5424a7540b19a12e409f313834fc1e2f331e5c18148429b5c0876c8125cf13f8",
+      "after_sha256": "d159ec05a139b7158b18687a79662a97ff29952e6716d16e7ecdf51234182456"
+    },
+    {
+      "path": "skills/ba-robust/SKILL.md",
+      "before_sha256": "4d7ebc476fe1d575e2c8f588ac3e97412cba48e00856c1b5db5c8ca959436fa6",
+      "after_sha256": "a657fcbe8e68f83c3ea1c66211663df8071facde37a693e29e0c46071fbe66e0"
+    },
+    {
+      "path": "skills/ba-robust/references/experiment-review.md",
+      "before_sha256": null,
+      "after_sha256": "122deb48f1299e497200d89530390810dc31f070a8d2ee373ec71dceb1d32a94"
+    },
+    {
+      "path": "skills/ba-support-exp/SKILL.md",
+      "before_sha256": "61b5393a71356dae85386b4801f06d186e36ee4eadbfd416a6f4969e39558078",
+      "after_sha256": "0b39edf69e62fdc2a04aa1e7afcc60cb79e43d73d3e926e5de21156efedd5b19"
+    },
+    {
+      "path": "skills/ba-topic/SKILL.md",
+      "before_sha256": "9c3aa38d60f2c0ada15e13f1728ea6a816f29eb030956a6cbbe19fe3ccc1fc91",
+      "after_sha256": "c6aeac5d7596af6aa2ffff7d310fbca95c5da9c7c835d73cd5dbe6f70e2d54b8"
+    },
+    {
+      "path": "skills/bigauto/SKILL.md",
+      "before_sha256": "a7d7f920f4faff7ccde0627303803dd2b296ffb5f27654b2975081657c01b4b6",
+      "after_sha256": "db6f06191736224525313d6dd3b98e694dd3697e3b04b3f6da811ad3d33126ee"
+    },
+    {
+      "path": "skills/bigauto/references/project-layout.md",
+      "before_sha256": "3734b7bc766467362f728d6abcfc405645884ce34951b85b6f9c8cd4a5edc590",
+      "after_sha256": "ac0475edab2ca20865c7e9d4d322f0321a9efa6a0daf6463a649025f2e659d89"
+    },
+    {
+      "path": "skills/bigauto/references/rollback.md",
+      "before_sha256": "fa40b658401ce33f50d149bd2a6cd11844b397ef551fc55ddefb7e95416d9bc5",
+      "after_sha256": "7c8cae4dcb19f7d88a83c8fe381e151cae3580dd76ae138bea90f4473b8a689e"
+    },
+    {
+      "path": "templates/project/Experiment/main/EXP_CARD.md",
+      "before_sha256": "59e26ed91ff9b64490dd61ced5436229da4887ab270b24d8c14e3dc9c377b36d",
+      "after_sha256": "1358ce58856e5973692d8f2d637afa69a0d199b6e93c03c132ee126f58993d54"
+    },
+    {
+      "path": "templates/project/Experiment/support/REBUTTAL_MATRIX.md",
+      "before_sha256": "fc61467636bcec59e77b1a9a3dfa713962159a48a30dbeccede113ad3f8f0797",
+      "after_sha256": "0d43ca765ce2735e4f43a573ceb2c1364728dda1b62bc129968a4752b33ad60a"
+    },
+    {
+      "path": "tests/test_experiment_review.py",
+      "before_sha256": null,
+      "after_sha256": "5f67cfce390df255c4a0a87c48ecb0e75c6e8674141a9acd32e6843b61b3e8fe"
+    },
+    {
+      "path": "tests/test_install.py",
+      "before_sha256": null,
+      "after_sha256": "bdc5bdbda9334687b9aa2a4bb621dfc7073fdb35e51ae739cf2069a73adbed29"
+    },
+    {
+      "path": "tests/test_research_pool.py",
+      "before_sha256": null,
+      "after_sha256": "8733afff217ffacefaf24ba179472f6c73fa6eccff0fe9e83f0837c7f18628d3"
+    },
+    {
+      "path": "tests/test_visual_batch.py",
+      "before_sha256": null,
+      "after_sha256": "8f19186f90a46e5a9284c03bc3e18b628a96ce0f6d5fe5b98f3e406be52864f8"
+    },
+    {
+      "path": "tests/test_visual_regressions.py",
+      "before_sha256": null,
+      "after_sha256": "1d8d02b0429d1d5de27f0e06f93878281b378b45ed77b9f22e976b30857588ab"
+    },
+    {
+      "path": "tools/experiment_review.py",
+      "before_sha256": null,
+      "after_sha256": "f0735e3dc100e9ac56980b6d1a30b5ce7900bdf8ea8bd33579d911288beadeff"
+    },
+    {
+      "path": "tools/fig_qa.py",
+      "before_sha256": "7f60c8ab3873193a2f4cef17dc37ab7d081b71f6de8844c5cad2c1bb50f515ef",
+      "after_sha256": "3c58cde74fab7a2ca408307974d5df38fb878bc357e4c1e9f3352670d2f4075a"
+    },
+    {
+      "path": "tools/gallery.py",
+      "before_sha256": "7fb802ae386dc36e064af74c47cbc0238d8fe19ba81d6d63272e936f41dfe2da",
+      "after_sha256": "d5f15cbdd96f0afd60eafc9d96e3769335e65363967bcf9cc76a1912e10ed6e6"
+    },
+    {
+      "path": "tools/imagegen_batch.sh",
+      "before_sha256": "64ea89d3f9d77a2ccfb9adc235584aa7def77f70c087aa27b2eaca7f7d72562d",
+      "after_sha256": "361372dbcfff98682f161e94da72791d304713a961587b33d8897892b0e7173a"
+    },
+    {
+      "path": "tools/install.sh",
+      "before_sha256": "07d307579b9f1c18caeaeecdbd2bb192437573d1dbb5cb7e98065428a59a53ed",
+      "after_sha256": "627cf28ee0610b4acdbd410e8a69b11a125518b2a1634a0674687dcdd0806cb5"
+    },
+    {
+      "path": "tools/paper_pool.py",
+      "before_sha256": "cf4442895859c427ee3a183fed70469d19b8d8f9ab6fe6fe0b0a2d68eaf909c7",
+      "after_sha256": "7316a0a3345b8d8d3a066c94bd00709ed6e273fb3f47912a162180750e80ba36"
+    },
+    {
+      "path": "tools/prose_scan.py",
+      "before_sha256": "47e2ccf0a904960f8f946846522cba4913fa58e5e49fd28c4d34efba4075a2b0",
+      "after_sha256": "72a25894c0874bcc50f898ea44508a7e289e571eae16c7c83d3b033899608b70"
+    }
+  ],
+  "remote_pushed_at_test_completion": false
+}

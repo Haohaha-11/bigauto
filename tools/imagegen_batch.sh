@@ -51,6 +51,12 @@ else
   exit 2
 fi
 
+python_bin="${PYTHON_BIN:-python}"
+if ! command -v "$python_bin" >/dev/null || ! "$python_bin" -c 'from PIL import Image' >/dev/null 2>&1; then
+  echo 'Python with Pillow is required to validate candidate PNGs; set PYTHON_BIN if needed.' >&2
+  exit 2
+fi
+
 candidate_files=(candidate-1.png candidate-2.png candidate-3.png)
 stamp=.imagegen-prompt.sha256
 
@@ -59,6 +65,22 @@ complete() {
   for file in "${candidate_files[@]}"; do
     [[ -s $file && -f $file ]] || return 1
   done
+  # A nonempty error page or a truncated PNG is not a generated figure.
+  "$python_bin" - "${candidate_files[@]}" <<'PY'
+import sys
+from PIL import Image
+try:
+    for filename in sys.argv[1:]:
+        with Image.open(filename) as image:
+            if image.format != "PNG":
+                raise ValueError(f"{filename}: expected PNG")
+            image.verify()
+        with Image.open(filename) as image:
+            image.load()
+except (OSError, ValueError, SyntaxError) as error:
+    print(f"Invalid candidate image: {error}", file=sys.stderr)
+    raise SystemExit(1)
+PY
 }
 
 run_figure() (
@@ -103,7 +125,7 @@ run_figure() (
   # Preserve previous candidates for review without accepting them as output
   # for a different prompt or an unfinished run.
   old_files=()
-  for file in "${candidate_files[@]}" "$stamp"; do
+  for file in "${candidate_files[@]}" "$stamp" run.log; do
     if [[ -f $file || -L $file ]]; then
       old_files+=("$file")
     fi
@@ -120,7 +142,7 @@ run_figure() (
     exit 1
   fi
   if ! complete; then
-    echo "$directory: Codex exited without three nonempty candidates; see run.log" >&2
+    echo "$directory: Codex exited without three valid PNG candidates; see run.log" >&2
     exit 1
   fi
   printf '%s\n' "$digest" >"$stamp" || exit 1

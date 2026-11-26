@@ -15,7 +15,7 @@ description: "BigAuto 数据图：先确定范围（参考论文的图）、再�
 
 ## 步骤
 
-1. **意义**：在 `Writing/FIGURE_PLAN.md` 写这张图对应的 finding，以及读者应看出的那个对比（谁比谁、随什么变化、在哪里失效）。一张数据图至少承载一个对比（≥2 条序列或 ≥2 个条件）；只有一条曲线的图合并或进附录。
+1. **意义**：在 `Writing/FIGURE_PLAN.md` 写这张图对应的 finding，以及读者应看出的那个对比（谁比谁、随什么变化、在哪里失效）。一张数据图至少承载一个对比（≥2 条序列或 ≥2 个条件）。单条曲线也可以比较多个条件并展示趋势或失效边界；是否进正文取决于它支撑的 finding，不按曲线条数决定。
 2. **确定范围（参考图）**：从目标 venue 或同领域高等级论文里找 1–3 张同类结果图作为风格参考（论文 PDF 截图即可；`tools/paper_pool.py search` 找论文）。放进 `Writing/figures/<name>/refs/`。
 3. **确定类型**：按要表达的对比选图型，参考 `ccfa:ccf-visual-composer` 的 `references/plot-inspiration-map.md` 和 `references/figure-design-library.md`；不要默认柱状图和折线图。
 4. **绘制**：

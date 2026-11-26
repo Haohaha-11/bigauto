@@ -19,6 +19,7 @@ description: "BigAuto 补充实验：先模拟审稿列出最可能的反驳，�
    - 输入：当前稿件（或 STORYLINE + FINDINGS + 图表）与 `Research/deepread.md` 的质疑来源。
 2. **反驳矩阵** `Experiment/support/REBUTTAL_MATRIX.md`（模板在 `templates/project/Experiment/support/`）：每行一条反驳 → 出现概率 → 处理方式（补实验 / 改稿 / 已有证据回应）→ 对应文件。
 3. **补实验**：只为矩阵里的反驳做；每个实验写明它回应哪一行。执行同 ba-main-exp 的运行层。
+   显著性等统计检验在补充阶段也要有人主动同意，并在矩阵记录 `bigauto.yaml` decision；审稿反驳、期刊要求或“补充实验”标签都不能替代授权。未同意时可先处理其它反驳。
 4. **改稿**：补不了或验证不了的，改 claim 的范围或措辞（收窄、改成观察性表述、移到局限），交给 ba-writing；不留悬着的说法。
 5. 处理完再跑一轮 `aris:kill-argument`，确认高概率反驳都已关闭。
 

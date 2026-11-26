@@ -9,7 +9,7 @@ Used by ba-figure step 1: pick a few reference figures of the right pattern befo
 
 Patterns: teaser, architecture, conceptual, pipeline, framework, taxonomy.
 """
-import argparse, json, re, sys, urllib.request
+import argparse, hashlib, json, re, sys, urllib.request
 from collections import Counter
 from pathlib import Path
 
@@ -39,14 +39,20 @@ def fetch(a):
     by_id = {f["id"]: f for f in figures()}
     out = Path(a.out) if a.out else CACHE
     out.mkdir(parents=True, exist_ok=True)
+    failed = False
     for i in a.ids:
         f = by_id.get(i)
         if not f:
-            print("unknown id", i); continue
-        dst = out / Path(f["image"]).name
+            print("unknown id", i, file=sys.stderr)
+            failed = True
+            continue
+        # Distinct source directories can use the same filename. Cache by source.
+        source_key = hashlib.sha256(f["image"].encode("utf-8")).hexdigest()[:12]
+        dst = out / (source_key + "-" + Path(f["image"]).name)
         if not dst.exists():
             dst.write_bytes(urllib.request.urlopen(RAW.format(path=f["image"]), timeout=120).read())
         print(dst)
+    return int(failed)
 
 
 def patterns(_):
@@ -61,8 +67,8 @@ def main():
     p = sub.add_parser("fetch"); p.add_argument("ids", nargs="+"); p.add_argument("--out")
     sub.add_parser("patterns")
     a = ap.parse_args()
-    {"search": search, "fetch": fetch, "patterns": patterns}[a.cmd](a)
+    return {"search": search, "fetch": fetch, "patterns": patterns}[a.cmd](a)
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

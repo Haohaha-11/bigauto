@@ -33,4 +33,5 @@ description: "BigAuto findings：把实验结果提炼成值得展示的 finding
 
 - 每条 finding 三段齐全（结论、证据路径、边界）；
 - 每条都有 result-to-claim 的判定和评审者身份；
+- 进入正文的当前版本须获 yes；partial / no 只保留为待修订候选，补证据或收窄后重新评审，不能把旧版判定套到改写后的结论；
 - 人标注了正文 / 附录。

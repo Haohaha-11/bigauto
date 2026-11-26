@@ -18,7 +18,7 @@ description: "BigAuto 第二次精读：对收敛后的候选做更贴切的调�
 
 ## 步骤
 
-1. 按 `Research/convergence.md` 和人的确认逐个处理候选。用 `aris:research-lit` 做聚焦检索，全文精读最接近的 5–10 篇并用 `aris:wiki-enrich` 补全 wiki 页面，标明正文证据所在章节或页码。用 `tools/paper_pool.py search` 查主要会议中同一研究方向的 Oral/Spotlight 作参照，质量信号按各会议和年份解释。
+1. 按 `Research/convergence.md` 和人的确认逐个处理候选。用 `aris:research-lit` 做聚焦检索，全文精读最接近的 5–10 篇并用 `aris:wiki-enrich` 补全 wiki 页面，标明正文证据所在章节或页码。全文拿不到时保留已核验元数据和缺口，不把摘要阅读记为全文精读，不填写未经读取的方法细节或页码；该论文不计入全文精读数量。用 `tools/paper_pool.py search` 查主要会议中同一研究方向的 Oral/Spotlight 作参照，质量信号按各会议和年份解释。
 2. **差异表**：按候选编号组织。行 = 最接近的工作，列 = 问题设定 / 方法机制 / 评测与指标 / 结论 / 我们的不同。每格引用 wiki 页面。某个候选全文精读不足五篇时，记录缺口并继续查找。
 3. **质疑来源**：在全新上下文里扮演审稿人，只给 proposal 草稿和差异表，让它点名最能威胁我们的论文并写一段质疑（做法参考 `aris:kill-argument` 的攻击备忘录）。
 4. **领域叙事**：按 `ccfa:ccf-paper-writer` 的 `references/storyline-blueprint.md` 写领域起点 → 缺口 → 张力 → 问题 → 洞见。叙事讲领域，不讲本文。

@@ -19,10 +19,18 @@ def sizeable(rect, page):
 
 
 def vector_form_boxes(page):
-    if not page.get_xobjects():
+    xobjects = page.get_xobjects()
+    if not xobjects:
         return []
-    drawings = page.get_drawings(extended=True)
     boxes = []
+    # Ordinary Form XObjects need not have a transparency group. Their top-level
+    # bounds are in PDF coordinates; convert before text extraction and QA.
+    for _, _, invoker, bounds in xobjects:
+        if invoker == 0:
+            rect = pymupdf.Rect(bounds) * page.transformation_matrix
+            if sizeable(rect, page) and not any(rect in outer for outer in boxes):
+                boxes.append(rect)
+    drawings = page.get_drawings(extended=True)
     for group, clip in zip(drawings, drawings[1:]):
         if group["type"] != "group" or clip["type"] != "clip":
             continue
@@ -119,7 +127,8 @@ def main():
                     report["notes"].append(f"{location}: no extractable text; visually verify typography")
                 elif minimum < args.min_pt:
                     report["fails"].append(f"{location}: min font {minimum:g}pt < {args.min_pt:g}pt")
-                if rect.x0 < page.rect.x0 + 20 or rect.x1 > page.rect.x1 - 20:
+                if (rect.x0 < page.rect.x0 + 20 or rect.x1 > page.rect.x1 - 20
+                        or rect.y0 < page.rect.y0 + 20 or rect.y1 > page.rect.y1 - 20):
                     report["fails"].append(f"{location}: figure touches page margin (possible clipping)")
                 if args.width_mm is not None:
                     if source == "drawing cluster":

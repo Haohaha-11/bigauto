@@ -36,9 +36,16 @@ def expand(path, active=None):
 
 
 def strip(t):
-    t = re.sub(r"\\(cite|citep|citet|ref|label|eqref|url|includegraphics|input)\{[^}]*\}", "", t)
+    # Citation keys, image paths and link targets are not reader-visible prose.
+    # Keep href's second argument so actual claims in link text are still checked.
+    options = r"(?:\s*\[[^\]]*\])*"
+    t = re.sub(r"\\(?:cite|citep|citet|ref|label|eqref|url|includegraphics|input)\*?"
+               + options + r"\s*\{[^}]*\}", "", t)
+    t = re.sub(r"\\href" + options + r"\s*\{[^}]*\}", "", t)
     t = re.sub(r"\$[^$]*\$", "$m$", t)
     return t
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("files", nargs="+")

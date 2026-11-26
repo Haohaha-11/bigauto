@@ -11,12 +11,12 @@ description: "BigAuto 初步选题：执行模型与百炼模型独立提案，�
 
 ## 输入
 
-方向描述、目标会议或期刊、算力与数据约束（写进 `bigauto.yaml`）。
+方向描述、目标会议或期刊、算力与数据约束（写进 `bigauto.yaml`）。区分用户已有的资源与明确的硬约束；例如「有 CPU 和模型 API」不自动等于「禁止训练」或费用上限。预算、数据可得性未知时保留待核，不据此缩窄候选池。
 
 ## 步骤
 
 1. **定范围（广度的来源）**：先用外部池子圈出这个方向的实际版图，再生成候选。参考物不够多是候选少的主因。
-   - 主要会议公开池：默认覆盖 AAAI、ACL、CVPR、ECCV、EMNLP、ICCV、ICLR、ICML、NeurIPS、NAACL。先运行 `python tools/paper_pool.py venues` 查看集合，再用 `fetch --venues core --years 2023-2026` 和 `stats "<关键词|同义词>"` 看各会各年的数量与录用分布。需要更宽的范围时用 `fetch --venues all-major`。
+   - 主要会议公开池：默认覆盖 AAAI、ACL、CVPR、ECCV、EMNLP、ICCV、ICLR、ICML、NeurIPS、NAACL。先运行 `python tools/paper_pool.py venues` 查看集合，再用 `fetch --venues core --years 2023-2026` ，随后运行 `build` 将下载缓存生成检索池，再用 `stats "<关键词|同义词>"` 看各会各年的数量与录用分布。若指定自定义缓存，`fetch --cache` 与 `build --cache` 使用同一路径，`build --output` 与后续 `search/stats --pool` 使用同一文件，避免检索旧快照。需要更宽的范围时用 `fetch --venues all-major`。
    - 会议检索：`search "<关键词|同义词>" --venue aaai,acl,cvpr,eccv,iclr,icml,nips --year 2025`。`--status oral,spotlight` 只用于确实存在这些状态的会议；AAAI、ACL、CVPR、ECCV 的状态和评分口径保留原样，不与其他会议直接合并比较。
    - 最新预印本：先用 papers.cool（https://papers.cool/arxiv/<分类>）按分类和时间快速扫近期新文，记录页面 URL、访问日期和触发查询。对决定进入候选或调研的论文，再用 `aris:arxiv` 按 arXiv ID 或查询词核验标题、摘要、发布日期并下载或入库。
    - 证据边界：Paper Copilot 主要提供会议版图和录用信息，papers.cool 主要提供发现入口，arXiv 提供可核验的预印本记录。三者不能把同一篇论文计数三次。

@@ -1,0 +1,16 @@
+{
+  "tests": {
+    "run": 48,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 117.027,
+    "command": "python -m unittest discover -s tests -v"
+  },
+  "skills_validated": 15,
+  "referenced_documents": 25,
+  "missing_references": 0,
+  "diff_check_exit": 0,
+  "applied_files": 27,
+  "evidence": "final-regression.txt",
+  "limitations": "See BigAuto逐部分测试报告.md coverage table"
+}

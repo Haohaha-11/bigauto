@@ -1,0 +1,17 @@
+test_crop_rejects_invalid_print_width (test_visual_regressions.VisualRegressionTests.test_crop_rejects_invalid_print_width) ... ok
+test_crop_transparency_and_blank_failure (test_visual_regressions.VisualRegressionTests.test_crop_transparency_and_blank_failure) ... ok
+test_fig_qa_missing_figure_fails (test_visual_regressions.VisualRegressionTests.test_fig_qa_missing_figure_fails) ... ok
+test_fig_qa_rejects_bottom_clipping (test_visual_regressions.VisualRegressionTests.test_fig_qa_rejects_bottom_clipping) ... ok
+test_fig_qa_rejects_top_clipping (test_visual_regressions.VisualRegressionTests.test_fig_qa_rejects_top_clipping) ... ok
+test_fig_qa_reports_two_images_and_unknown_font (test_visual_regressions.VisualRegressionTests.test_fig_qa_reports_two_images_and_unknown_font) ... ok
+test_gallery_same_basename_keeps_distinct_sources (test_visual_regressions.VisualRegressionTests.test_gallery_same_basename_keeps_distinct_sources) ... ok
+test_gallery_unknown_id_fails (test_visual_regressions.VisualRegressionTests.test_gallery_unknown_id_fails) ... ok
+test_prose_cycle_fails_cleanly (test_visual_regressions.VisualRegressionTests.test_prose_cycle_fails_cleanly) ... ok
+test_prose_ignores_optional_citation_and_figure_paths (test_visual_regressions.VisualRegressionTests.test_prose_ignores_optional_citation_and_figure_paths) ... ok
+test_prose_nested_include_and_real_word (test_visual_regressions.VisualRegressionTests.test_prose_nested_include_and_real_word) ... ok
+test_prose_still_checks_visible_link_text (test_visual_regressions.VisualRegressionTests.test_prose_still_checks_visible_link_text) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 3.207s
+
+OK

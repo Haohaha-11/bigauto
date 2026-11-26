@@ -1,0 +1,1087 @@
+diff --git a/skills/ba-converge/SKILL.md b/skills/ba-converge/SKILL.md
+index 712b126..b8f4e32 100644
+--- a/skills/ba-converge/SKILL.md
++++ b/skills/ba-converge/SKILL.md
+@@ -20,9 +20,9 @@ description: "BigAuto 第一次收敛：第一轮调研后把候选收到 2–3
+ ## 步骤
+ 
+ 1. 从 `bigauto.yaml` 的 `decisions` 读取人确认的选题编号，在 `Research/topic-board.md` 查对应候选，并读 `Research/research-wiki/`。用户直接在看板勾选时将决定同步到 `decisions`。两处冲突时先核对人的最新指示，选择仍不清楚时保留待确认项。
+-2. **客观淘汰**：逐个核对算力（对照 `bigauto.yaml` 的预算）和数据可得性；淘汰的写明是哪一条事实。
++2. **客观淘汰**：逐个核对算力（对照 `bigauto.yaml` 的预算）和数据可得性；淘汰的写明是哪一条事实。现有硬件不等于预算上限，尚未确认的数据可得性不等于确定拿不到；这些未知项保留待核。
+ 3. **查新**：对剩下的每个候选跑 `aris:novelty-check`。把它的结论映射成三档：可以做 / 谨慎做 / 放弃。判"放弃"时必须给出一篇已发表论文（标题 + 链接 + 它做了哪部分），否则最多判"谨慎做"。查新档位留给人决定是否继续，客观淘汰表仍按上一步的事实填写。新找到的论文入 research-wiki。
+-4. **排序**：用 `ccfa:ccf-idea-reviewer`（或 `aris:research-review`）在全新上下文里排序；评审输入只给候选卡片和 wiki 路径，不给执行者的看法。沿用 ba-topic 的锚点校准。
++4. **排序**：用 `ccfa:ccf-idea-reviewer`（或 `aris:research-review`）在全新上下文里排序；评审输入只给候选卡片和 wiki 路径，不给执行者的看法。沿用 ba-topic 的锚点校准，记录实际评审模型。新会话或新 agent 只隔离上下文，不代表换了模型；模型与提案者相同或身份不可核实时，标记独立模型排序未完成。
+ 5. 写 `Research/convergence.md`（模板 `templates/project/Research/convergence.md`）：保留者、被淘汰者及事实依据、查新结论表、排序与评审者身份、进入预实验的 2–3 个。
+ 6. 停下来让人确认。
+ 
+diff --git a/skills/ba-deepread/SKILL.md b/skills/ba-deepread/SKILL.md
+index bbc1381..fcf1d61 100644
+--- a/skills/ba-deepread/SKILL.md
++++ b/skills/ba-deepread/SKILL.md
+@@ -18,7 +18,7 @@ description: "BigAuto 第二次精读：对收敛后的候选做更贴切的调
+ 
+ ## 步骤
+ 
+-1. 按 `Research/convergence.md` 和人的确认逐个处理候选。用 `aris:research-lit` 做聚焦检索，全文精读最接近的 5–10 篇并用 `aris:wiki-enrich` 补全 wiki 页面，标明正文证据所在章节或页码。用 `tools/paper_pool.py search` 查主要会议中同一研究方向的 Oral/Spotlight 作参照，质量信号按各会议和年份解释。
++1. 按 `Research/convergence.md` 和人的确认逐个处理候选。用 `aris:research-lit` 做聚焦检索，全文精读最接近的 5–10 篇并用 `aris:wiki-enrich` 补全 wiki 页面，标明正文证据所在章节或页码。全文拿不到时保留已核验元数据和缺口，不把摘要阅读记为全文精读，不填写未经读取的方法细节或页码；该论文不计入全文精读数量。用 `tools/paper_pool.py search` 查主要会议中同一研究方向的 Oral/Spotlight 作参照，质量信号按各会议和年份解释。
+ 2. **差异表**：按候选编号组织。行 = 最接近的工作，列 = 问题设定 / 方法机制 / 评测与指标 / 结论 / 我们的不同。每格引用 wiki 页面。某个候选全文精读不足五篇时，记录缺口并继续查找。
+ 3. **质疑来源**：在全新上下文里扮演审稿人，只给 proposal 草稿和差异表，让它点名最能威胁我们的论文并写一段质疑（做法参考 `aris:kill-argument` 的攻击备忘录）。
+ 4. **领域叙事**：按 `ccfa:ccf-paper-writer` 的 `references/storyline-blueprint.md` 写领域起点 → 缺口 → 张力 → 问题 → 洞见。叙事讲领域，不讲本文。
+diff --git a/skills/ba-figure/SKILL.md b/skills/ba-figure/SKILL.md
+index a304159..ebfe95c 100644
+--- a/skills/ba-figure/SKILL.md
++++ b/skills/ba-figure/SKILL.md
+@@ -26,7 +26,7 @@ description: "BigAuto 非数据图：用选定的参考图直接指导 Codex 生
+ 2. **把参考图送进生图**
+    - 用当前会话的 Codex 原生生图，将选定的图片文件作为实际视觉输入。Claude 可经 `aris:paper-illustration-image2` 调本机 Codex，确认生成会话确实读到了图。若后端只能收文字或图片未读到，换能传图的入口，或明确标注所得仅为文字草稿。文件名、链接和风格笔记是溯源材料。
+    - 用 `prompts/hero_figure.md` 写短 prompt，交代读者要理解的问题、案例和科研上必须准确的关系。保留关键名称、因果顺序、数据出处等必要约束，构图、分面、配色、插图与批注按参考和内容发挥。首版先判断方向，确有必要再比较多个候选。
+-   - 需要批量出图时，给每个图目录准备 `prompt.txt`，用 `bash tools/imagegen_batch.sh --reference <图片文件> Writing/figures/<name> [...]` 把图片附给本机 Codex。可重复传 `--reference`。批量任务的输出约定见 `prompts/imagegen_common.txt`。
++   - 需要批量出图时，给每个图目录准备 `prompt.txt`，用 `bash tools/imagegen_batch.sh --reference <图片文件> Writing/figures/<name> [...]` 把图片附给本机 Codex。可重复传 `--reference`。批处理用 Python + Pillow 解码核验三张 PNG；Python 不在默认路径时设置 `PYTHON_BIN`。失败重跑会保留旧图和运行日志，输入相同但缓存图损坏时也会重生成。批量任务的输出约定见 `prompts/imagegen_common.txt`。
+    - 成图与参考并排看，指出参考的哪些表达方式在成图里起了作用。再核对图中文字、事件、箭头和证据语义。已有图风格对路时，优先定点修错，保留画面结构。
+ 3. **矢量化（PDF 与 PPT）**
+    - 可编辑重建：`ccfa:ccf-visual-composer` 的 editable-reconstruction 模式（`references/architecture-diagram-generation.md`、`references/editable-pptx.md`），或 `third_party/handoff-skills/draw-in-method`（输出原生 PPTX / Draw.io）；PPTX 细节用 `third_party/anthropic-skills/skills/pptx`。
+diff --git a/skills/ba-findings/SKILL.md b/skills/ba-findings/SKILL.md
+index 0e5a039..ea72284 100644
+--- a/skills/ba-findings/SKILL.md
++++ b/skills/ba-findings/SKILL.md
+@@ -33,4 +33,5 @@ description: "BigAuto findings：把实验结果提炼成值得展示的 finding
+ 
+ - 每条 finding 三段齐全（结论、证据路径、边界）；
+ - 每条都有 result-to-claim 的判定和评审者身份；
++- 进入正文的当前版本须获 yes；partial / no 只保留为待修订候选，补证据或收窄后重新评审，不能把旧版判定套到改写后的结论；
+ - 人标注了正文 / 附录。
+diff --git a/skills/ba-main-exp/SKILL.md b/skills/ba-main-exp/SKILL.md
+index f512b20..cf40e83 100644
+--- a/skills/ba-main-exp/SKILL.md
++++ b/skills/ba-main-exp/SKILL.md
+@@ -53,6 +53,7 @@ description: "BigAuto 主实验家族：围绕定好的选题展开实验（广
+ 
+ 1. 从 `Research/proposal.md` 和 `Experiment/pilot/` 出发，用 `aris:experiment-plan` 生成 claim-driven 的实验路线（`EXPERIMENT_PLAN.md`），按四个方向归类；每个实验写 EXP_CARD 过展开门。
+ 2. 用 `aris:experiment-bridge` / `aris:run-experiment` / `aris:experiment-queue` 执行；`aris:monitor-experiment`、`aris:training-check` 盯长任务；远程和续跑按 ba-robust。
++   开跑前在 EXP_CARD 标注是否包含统计检验；包含时关联 `bigauto.yaml` 中覆盖本实验与检验范围的人工同意记录，缺记录则只暂停该检验，不把期刊要求当作人的同意。
+ 3. 每个实验跑完：在 EXP_CARD 里写结果、对照"如果 X 会多出什么"、下一步往哪个方向展开。
+ 4. 积累到能形成 finding 时进入 ba-findings；需要时交替进行。
+ 5. 结果推翻预实验时，按 rollback.md 提议回退。
+diff --git a/skills/ba-plot/SKILL.md b/skills/ba-plot/SKILL.md
+index 053190a..6d708be 100644
+--- a/skills/ba-plot/SKILL.md
++++ b/skills/ba-plot/SKILL.md
+@@ -15,7 +15,7 @@ description: "BigAuto 数据图：先确定范围（参考论文的图）、再
+ 
+ ## 步骤
+ 
+-1. **意义**：在 `Writing/FIGURE_PLAN.md` 写这张图对应的 finding，以及读者应看出的那个对比（谁比谁、随什么变化、在哪里失效）。一张数据图至少承载一个对比（≥2 条序列或 ≥2 个条件）；只有一条曲线的图合并或进附录。
++1. **意义**：在 `Writing/FIGURE_PLAN.md` 写这张图对应的 finding，以及读者应看出的那个对比（谁比谁、随什么变化、在哪里失效）。一张数据图至少承载一个对比（≥2 条序列或 ≥2 个条件）。单条曲线也可以比较多个条件并展示趋势或失效边界；是否进正文取决于它支撑的 finding，不按曲线条数决定。
+ 2. **确定范围（参考图）**：从目标 venue 或同领域高等级论文里找 1–3 张同类结果图作为风格参考（论文 PDF 截图即可；`tools/paper_pool.py search` 找论文）。放进 `Writing/figures/<name>/refs/`。
+ 3. **确定类型**：按要表达的对比选图型，参考 `ccfa:ccf-visual-composer` 的 `references/plot-inspiration-map.md` 和 `references/figure-design-library.md`；不要默认柱状图和折线图。
+ 4. **绘制**：
+diff --git a/skills/ba-robust/SKILL.md b/skills/ba-robust/SKILL.md
+index 2c0c083..b2a83be 100644
+--- a/skills/ba-robust/SKILL.md
++++ b/skills/ba-robust/SKILL.md
+@@ -35,3 +35,9 @@ description: "BigAuto 错误鲁棒性：长实验与远程任务的续跑、超
+ 2. 每个位置 / episode 的结果单独落盘。只有结果可读、校验通过且输入和配置一致时才跳过重跑。失败、unknown 和不完整结果保留原记录及原因，在新 attempt 目录续跑同一个位置 / episode。分别报告尝试次数与样本分母；仍未完成的样本保留在样本分母。阶段处于 done 时先补评审或确定性校验，accepted 后再跳过该阶段。
+ 3. 有暂停文件机制：出现熔断时写暂停文件，人或执行者处理后移走再续跑。
+ 4. 换会话前用 session-handoff 写交接；新会话先核对磁盘上的实际产物，再继续。
++
++## 实验阶段的验收与续跑
++
++ARIS 的 `accepted` 保存评审身份和回执标识，但不读取证据文件。实验阶段使用 `tools/experiment_review.py` 的 `accept` / `resume` 适配入口，绑定已保存的评审回执、主产物及冻结输入的 SHA-256；具体命令和回执格式见 [实验验收回执](references/experiment-review.md)。验收后文件丢失或改变时停止跳过，先核对变化并重新评审；不要自动重跑实验，也不要覆盖失败尝试。
++
++文件检查只证明回执存在且证据未变，不证明回执中的身份真实或科研结论正确。真实评审回执仍须来自实际评审者；同家族的新上下文只能记为 provisional，不能冒充跨模型 accepted。旧的 accepted 若没有文件指纹，先回看已有证据补验收，不重新计算已完成的实验。
+diff --git a/skills/ba-robust/references/experiment-review.md b/skills/ba-robust/references/experiment-review.md
+new file mode 100644
+index 0000000..fddd714
+--- /dev/null
++++ b/skills/ba-robust/references/experiment-review.md
+@@ -0,0 +1,28 @@
++# 实验验收回执
++
++用于 ba-pilot、ba-main-exp、ba-findings、ba-support-exp 的已完成产物；ARIS 继续负责创建运行、记录执行状态和尝试。创建运行时写实际 `--executor`，不要让 Codex 执行沿用默认 Claude 身份。
++
++由真实评审者保存 JSON 回执。下例仅说明字段，哈希必须从实际文件计算，`reviewer` 必须写实际模型或确定性检查器；不得把模型评审伪装成 `deterministic:`。确定性检查通过只能支持它检查的文件/指标，不能替代科学结论的独立评审。
++
++```json
++{
++  "run_id": "study-01",
++  "phase": "pilot",
++  "verdict": "yes",
++  "reviewer": "实际评审模型",
++  "evidence": {
++    "Experiment/pilot/p01/PILOT.md": "该文件的 SHA-256",
++    "Experiment/pilot/p01/protocol.json": "该文件的 SHA-256",
++    "Experiment/pilot/p01/results.json": "该文件的 SHA-256"
++  }
++}
++```
++
++`evidence` 必须覆盖本阶段主产物、评审读取的结果与冻结协议/数据/配置；工具会核对列出的文件及主产物，无法自动猜出遗漏的实验依赖。路径相对研究项目根目录。回执应保存在项目内独立文件，不把自身列入 evidence。partial/no 先补证据或收窄结论，再重新评审。
++
++```text
++python <BigAuto仓库>/tools/experiment_review.py accept <项目> study-01 pilot Experiment/pilot/p01/review.json
++python <BigAuto仓库>/tools/experiment_review.py resume <项目> study-01
++```
++
++`accept` 不提供 force；阶段未完成、同家族自评、回执缺失、文件变化都会拒绝。`resume` 只跳过文件核对仍通过的 accepted 和明确 skipped；done/failed/provisional 返回为待处理阶段。错误时保留原状态及文件，先修证据关联或补评审。此工具不负责启动训练、改数据、批准统计检验或选择正文 findings。
+diff --git a/skills/ba-support-exp/SKILL.md b/skills/ba-support-exp/SKILL.md
+index d8b80d7..02c917e 100644
+--- a/skills/ba-support-exp/SKILL.md
++++ b/skills/ba-support-exp/SKILL.md
+@@ -19,6 +19,7 @@ description: "BigAuto 补充实验：先模拟审稿列出最可能的反驳，
+    - 输入：当前稿件（或 STORYLINE + FINDINGS + 图表）与 `Research/deepread.md` 的质疑来源。
+ 2. **反驳矩阵** `Experiment/support/REBUTTAL_MATRIX.md`（模板在 `templates/project/Experiment/support/`）：每行一条反驳 → 出现概率 → 处理方式（补实验 / 改稿 / 已有证据回应）→ 对应文件。
+ 3. **补实验**：只为矩阵里的反驳做；每个实验写明它回应哪一行。执行同 ba-main-exp 的运行层。
++   显著性等统计检验在补充阶段也要有人主动同意，并在矩阵记录 `bigauto.yaml` decision；审稿反驳、期刊要求或“补充实验”标签都不能替代授权。未同意时可先处理其它反驳。
+ 4. **改稿**：补不了或验证不了的，改 claim 的范围或措辞（收窄、改成观察性表述、移到局限），交给 ba-writing；不留悬着的说法。
+ 5. 处理完再跑一轮 `aris:kill-argument`，确认高概率反驳都已关闭。
+ 
+diff --git a/skills/ba-topic/SKILL.md b/skills/ba-topic/SKILL.md
+index c88284b..a740b55 100644
+--- a/skills/ba-topic/SKILL.md
++++ b/skills/ba-topic/SKILL.md
+@@ -11,12 +11,12 @@ description: "BigAuto 初步选题：执行模型与百炼模型独立提案，
+ 
+ ## 输入
+ 
+-方向描述、目标会议或期刊、算力与数据约束（写进 `bigauto.yaml`）。
++方向描述、目标会议或期刊、算力与数据约束（写进 `bigauto.yaml`）。区分用户已有的资源与明确的硬约束；例如「有 CPU 和模型 API」不自动等于「禁止训练」或费用上限。预算、数据可得性未知时保留待核，不据此缩窄候选池。
+ 
+ ## 步骤
+ 
+ 1. **定范围（广度的来源）**：先用外部池子圈出这个方向的实际版图，再生成候选。参考物不够多是候选少的主因。
+-   - 主要会议公开池：默认覆盖 AAAI、ACL、CVPR、ECCV、EMNLP、ICCV、ICLR、ICML、NeurIPS、NAACL。先运行 `python tools/paper_pool.py venues` 查看集合，再用 `fetch --venues core --years 2023-2026` 和 `stats "<关键词|同义词>"` 看各会各年的数量与录用分布。需要更宽的范围时用 `fetch --venues all-major`。
++   - 主要会议公开池：默认覆盖 AAAI、ACL、CVPR、ECCV、EMNLP、ICCV、ICLR、ICML、NeurIPS、NAACL。先运行 `python tools/paper_pool.py venues` 查看集合，再用 `fetch --venues core --years 2023-2026` ，随后运行 `build` 将下载缓存生成检索池，再用 `stats "<关键词|同义词>"` 看各会各年的数量与录用分布。若指定自定义缓存，`fetch --cache` 与 `build --cache` 使用同一路径，`build --output` 与后续 `search/stats --pool` 使用同一文件，避免检索旧快照。需要更宽的范围时用 `fetch --venues all-major`。
+    - 会议检索：`search "<关键词|同义词>" --venue aaai,acl,cvpr,eccv,iclr,icml,nips --year 2025`。`--status oral,spotlight` 只用于确实存在这些状态的会议；AAAI、ACL、CVPR、ECCV 的状态和评分口径保留原样，不与其他会议直接合并比较。
+    - 最新预印本：先用 papers.cool（https://papers.cool/arxiv/<分类>）按分类和时间快速扫近期新文，记录页面 URL、访问日期和触发查询。对决定进入候选或调研的论文，再用 `aris:arxiv` 按 arXiv ID 或查询词核验标题、摘要、发布日期并下载或入库。
+    - 证据边界：Paper Copilot 主要提供会议版图和录用信息，papers.cool 主要提供发现入口，arXiv 提供可核验的预印本记录。三者不能把同一篇论文计数三次。
+diff --git a/skills/bigauto/SKILL.md b/skills/bigauto/SKILL.md
+index 4140f47..2841900 100644
+--- a/skills/bigauto/SKILL.md
++++ b/skills/bigauto/SKILL.md
+@@ -40,7 +40,7 @@ BigAuto 不重写已有的 auto-research 工具。每个环节交给目前最好
+ 3. 每个环节结束时：
+    - 产物写到固定路径；
+    - 对照该环节的过门条件逐条给出"满足 / 不满足 + 证据路径"；
+-   - 证据齐全时写入 `gates`。本轮恢复时复用已有过门记录。
++   - 证据齐全时写入 `gates`。本轮恢复只复用仍对应当前候选、proposal 和产物版本的有效过门记录；已回退作废、证据缺失或输入已变更的记录仅供追溯。
+    - 有人的决策点时，把问题和对应产物路径写进 `pending`，`stage` 留在当前环节。人拍板后更新下一环节，并保留先前的 `decisions`。
+ 4. 结果推翻了前面的结论时，按 `references/rollback.md` 提议回退，人确认后再退。
+ 5. 长任务、远程实验、会话中断，按 `ba-robust` 处理；不要靠记忆续跑，从磁盘状态续跑。
+diff --git a/skills/bigauto/references/project-layout.md b/skills/bigauto/references/project-layout.md
+index df96649..ca84643 100644
+--- a/skills/bigauto/references/project-layout.md
++++ b/skills/bigauto/references/project-layout.md
+@@ -39,6 +39,7 @@ gates:            # 每过一个门追加一条
+   - stage: converge
+     passed: 2026-11-12
+     evidence: Research/convergence.md
++    status: active  # 回退后受影响的记录保留并标为 superseded
+ decisions:        # 人的决定，原话或要点
+   - date: 2026-11-12
+     stage: topic
+@@ -51,3 +52,5 @@ rollbacks:        # 回退记录，见 rollback.md
+     to: pilot
+     reason: ...
+ ```
++
++恢复旧项目时，缺少 `status` 不表示可以直接复用：先核对回退记录及当前输入和证据版本。`decisions` 同样保留历史，失效决定标为 `superseded` 并注明原因；只有对当前版本仍有效的决定才能解除等待。
+diff --git a/skills/bigauto/references/rollback.md b/skills/bigauto/references/rollback.md
+index 8974ef9..d1cb8da 100644
+--- a/skills/bigauto/references/rollback.md
++++ b/skills/bigauto/references/rollback.md
+@@ -21,4 +21,6 @@
+ 
+ 1. 写出触发证据（文件路径 + 一句话），对照上表给出建议退回的环节。
+ 2. 停下来等人确认。
+-3. 确认后在 `bigauto.yaml` 追加 rollback 记录，把 `stage` 改回去；原产物不删，移到 `_superseded/<date>/`。
++3. 确认后在 `bigauto.yaml` 追加 rollback 记录，把 `stage` 改回去。按依赖列出这次失效的过门记录和人的决定，保留原记录并标为 `superseded`，写清回退原因；它们不能再授权新版本继续运行。未受影响的文献、实验和决定仍可复用，不按阶段顺序一刀切清空。
++4. 只将被替代的产物移到 `_superseded/<date>/<rollback-id>/`，记录旧路径与归档路径的对应关系，保留反驳证据和原始实验数据。将被作废的待办关闭，新版本实际需要的决定再写入 `pending`。
++5. 续跑时逐项核对当前输入版本、证据路径及状态。例如主实验推翻 pilot 后，旧 pilot 的过门、依赖它的定题和故事线决定不再有效；已验证文献仍可用。重新过门前不能因旧记录存在而直接跳回主实验。
+diff --git a/templates/project/Experiment/main/EXP_CARD.md b/templates/project/Experiment/main/EXP_CARD.md
+index bcbbb07..6f15b3b 100644
+--- a/templates/project/Experiment/main/EXP_CARD.md
++++ b/templates/project/Experiment/main/EXP_CARD.md
+@@ -6,6 +6,7 @@
+ - 如果结果是 X，文章会多出：
+ - 如果结果是 Y，文章会多出：
+ - 成本估计：
++- 是否包含统计检验：否 / 是；若是，人工同意的 decision 与覆盖范围：
+ - 若唯一产出是"结果稳定" → 不属于主实验家族
+ 
+ ## 实验卫生（默认，不单独成实验）
+diff --git a/templates/project/Experiment/support/REBUTTAL_MATRIX.md b/templates/project/Experiment/support/REBUTTAL_MATRIX.md
+index fd85995..de4114b 100644
+--- a/templates/project/Experiment/support/REBUTTAL_MATRIX.md
++++ b/templates/project/Experiment/support/REBUTTAL_MATRIX.md
+@@ -2,5 +2,5 @@
+ 
+ 模拟审稿：<kill-argument 报告路径>，评审者 <...>
+ 
+-| # | 反驳 | 概率 | 处理（补实验 / 改稿 / 已有证据） | 对应文件 | 状态 |
+-|---|---|---|---|---|---|
++| # | 反驳 | 概率 | 处理（补实验 / 改稿 / 已有证据） | 对应文件 | 统计检验及人工同意 decision（不涉及填无） | 状态 |
++|---|---|---|---|---|---|---|
+diff --git a/tests/test_experiment_review.py b/tests/test_experiment_review.py
+new file mode 100644
+index 0000000..7a645d0
+--- /dev/null
++++ b/tests/test_experiment_review.py
+@@ -0,0 +1,123 @@
++"""Synthetic state/receipt cases; none of these are scientific experiment results."""
++import importlib.util
++import json
++import tempfile
++import unittest
++from pathlib import Path
++
++SPEC = importlib.util.spec_from_file_location("experiment_review", Path(__file__).resolve().parents[1] / "tools/experiment_review.py")
++review = importlib.util.module_from_spec(SPEC)
++SPEC.loader.exec_module(review)
++
++
++class ExperimentReviewTests(unittest.TestCase):
++    def setUp(self):
++        self.temp = tempfile.TemporaryDirectory()
++        self.addCleanup(self.temp.cleanup)
++        self.root = Path(self.temp.name)
++        self.run = "synthetic"
++        self.artifact = self.root / "PILOT.md"
++        self.artifact.write_text("Synthetic pilot, not a research result", encoding="utf-8")
++        self.data = self.root / "frozen.json"
++        self.data.write_text('[1, 0, null]', encoding="utf-8")
++        review.run_state.start_run(str(self.root), self.run, ["pilot", "main"], executor="codex")
++        review.run_state.set_status(str(self.root), self.run, "pilot", "done", artifact="PILOT.md")
++        self.receipt = {
++            "run_id": self.run, "phase": "pilot", "verdict": "yes", "reviewer": "gemini",
++            "evidence": {"PILOT.md": review.digest(self.artifact), "frozen.json": review.digest(self.data)},
++            "note": "Synthetic reviewer identity; no external model was called",
++        }
++        self.write_receipt()
++
++    def write_receipt(self):
++        (self.root / "review.json").write_text(json.dumps(self.receipt), encoding="utf-8")
++
++    def accept(self):
++        return review.accept(str(self.root), self.run, "pilot", "review.json")
++
++    def test_valid_evidence_advances_to_main(self):
++        self.accept()
++        self.assertEqual(review.resume_point(str(self.root), self.run)["phase"], "main")
++
++    def test_done_and_failed_remain_resume_targets(self):
++        for status in ("done", "failed"):
++            review.run_state.set_status(str(self.root), self.run, "pilot", status)
++            self.assertEqual(review.resume_point(str(self.root), self.run)["phase"], "pilot")
++
++    def test_failed_cannot_be_accepted(self):
++        review.run_state.set_status(str(self.root), self.run, "pilot", "failed")
++        with self.assertRaises(ValueError):
++            self.accept()
++
++    def test_missing_artifact_cannot_be_accepted(self):
++        self.artifact.unlink()
++        with self.assertRaisesRegex(ValueError, "已有文件"):
++            self.accept()
++
++    def test_missing_review_cannot_be_accepted(self):
++        (self.root / "review.json").unlink()
++        with self.assertRaisesRegex(ValueError, "已有文件"):
++            self.accept()
++
++    def test_same_family_self_review_is_refused(self):
++        self.receipt["reviewer"] = "gpt-6.2"
++        self.write_receipt()
++        with self.assertRaisesRegex(ValueError, "same-family"):
++            self.accept()
++
++    def test_partial_and_no_do_not_pass(self):
++        for verdict in ("partial", "no"):
++            self.receipt["verdict"] = verdict
++            self.write_receipt()
++            with self.assertRaisesRegex(ValueError, "yes"):
++                self.accept()
++
++    def test_wrong_stage_does_not_pass(self):
++        self.receipt["phase"] = "another-pilot"
++        self.write_receipt()
++        with self.assertRaisesRegex(ValueError, "不一致"):
++            self.accept()
++
++    def test_unreviewed_primary_artifact_does_not_pass(self):
++        del self.receipt["evidence"]["PILOT.md"]
++        self.write_receipt()
++        with self.assertRaisesRegex(ValueError, "主产物"):
++            self.accept()
++
++    def test_changed_frozen_input_blocks_resume_without_rewriting_state(self):
++        self.accept()
++        state = review.run_state.load_run(str(self.root), self.run)
++        self.data.write_text('[1, 1, 1]', encoding="utf-8")
++        with self.assertRaisesRegex(ValueError, "证据已改变"):
++            review.resume_point(str(self.root), self.run)
++        self.assertEqual(review.run_state.load_run(str(self.root), self.run), state)
++
++    def test_changed_artifact_blocks_resume(self):
++        self.accept()
++        self.artifact.write_text("A different conclusion", encoding="utf-8")
++        with self.assertRaisesRegex(ValueError, "证据已改变"):
++            review.resume_point(str(self.root), self.run)
++
++    def test_changed_review_blocks_resume(self):
++        self.accept()
++        self.receipt["reviewer"] = "qwen"
++        self.write_receipt()
++        with self.assertRaisesRegex(ValueError, "回执已改变"):
++            review.resume_point(str(self.root), self.run)
++
++    def test_legacy_acceptance_does_not_silently_skip(self):
++        review.run_state.accept(str(self.root), self.run, "pilot", "missing.json", "gemini")
++        with self.assertRaisesRegex(ValueError, "旧验收"):
++            review.resume_point(str(self.root), self.run)
++
++    def test_provisional_is_not_accepted_even_if_upstream_policy_advances(self):
++        review.run_state.mark_provisional(str(self.root), self.run, "pilot", "synthetic", "gpt-6.2")
++        self.assertEqual(review.resume_point(str(self.root), self.run)["status"], "provisional")
++
++    def test_outside_project_evidence_is_refused(self):
++        with self.assertRaisesRegex(ValueError, "项目内"):
++            review.local_file(self.root, "../outside.json")
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/test_install.py b/tests/test_install.py
+new file mode 100644
+index 0000000..f232380
+--- /dev/null
++++ b/tests/test_install.py
+@@ -0,0 +1,84 @@
++import os
++import shutil
++import subprocess
++import tempfile
++import unittest
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[1]
++BASH = shutil.which('bash') if os.name != 'nt' else r'C:\Program Files\Git\bin\bash.exe'
++
++@unittest.skipUnless(BASH and Path(BASH).exists(), 'Git Bash / bash required')
++class InstallContractTests(unittest.TestCase):
++    def setUp(self):
++        scratch = ROOT.parent / 'reports' / 'install-scratch'
++        scratch.mkdir(parents=True, exist_ok=True)
++        self.tmp = tempfile.TemporaryDirectory(prefix='case-', dir=scratch)
++        self.base = Path(self.tmp.name)
++        self.project = self.base / 'project with spaces'
++
++    def tearDown(self):
++        self.tmp.cleanup()
++
++    def run_install(self, *args):
++        env = os.environ.copy()
++        env['MSYS'] = 'winsymlinks:nativestrict'
++        return subprocess.run([BASH, str(ROOT / 'tools/install.sh'), *map(str, args)],
++                              cwd=self.base, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
++
++    def assert_rejected_without_project(self, *args):
++        result = self.run_install(*args)
++        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
++        self.assertFalse(self.project.exists(), result.stdout + result.stderr)
++
++    def test_unknown_option_rejected_without_writes(self):
++        self.assert_rejected_without_project(self.project, '--inti')
++        self.assertFalse((self.base / '--inti').exists())
++
++    def test_two_project_paths_rejected_without_writes(self):
++        other = self.base / 'other'
++        self.assert_rejected_without_project(self.project, other)
++        self.assertFalse(other.exists())
++
++    def test_missing_profile_argument_explains_error(self):
++        result = self.run_install(self.project, '--profile')
++        self.assertEqual(result.returncode, 2, result.stderr)
++        self.assertIn('--profile', result.stderr)
++        self.assertNotIn('unbound variable', result.stderr)
++        self.assertFalse(self.project.exists())
++
++    def test_missing_profile_rejected_before_mkdir(self):
++        self.assert_rejected_without_project(self.project, '--profile', self.base / 'missing.sh')
++
++    def test_incomplete_profile_rejected_before_mkdir(self):
++        profile = self.base / 'incomplete.sh'
++        profile.write_text('ARIS_SKILLS=(idea-creator)\n', encoding='utf-8')
++        self.assert_rejected_without_project(self.project, '--profile', profile)
++
++    def test_help_has_no_side_effects(self):
++        result = self.run_install('--help')
++        self.assertEqual(result.returncode, 0, result.stderr)
++        self.assertEqual(list(self.base.iterdir()), [])
++
++    def test_init_and_repeat_preserve_project_work(self):
++        first = self.run_install(self.project, '--init')
++        self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
++        state = self.project / 'bigauto.yaml'
++        self.assertTrue(state.is_file())
++        self.assertTrue((self.project / '.claude/skills/bigauto/SKILL.md').is_file())
++        self.assertTrue((self.project / '.aris/installed-skills.txt').is_file())
++        state.write_text('project: 已有人类决定\nstage: pilot\n', encoding='utf-8')
++        protected = self.project / 'Research/topic-board.md'
++        protected.write_text('保留已选 T01 和评审证据\n', encoding='utf-8')
++        before = {p: p.read_bytes() for p in (state, protected)}
++        second = self.run_install(self.project, '--init')
++        self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
++        self.assertEqual(before, {p: p.read_bytes() for p in before})
++
++    def test_dry_run_new_target_has_no_side_effects(self):
++        result = self.run_install(self.project, '--dry-run', '--init')
++        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
++        self.assertFalse(self.project.exists())
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git a/tests/test_research_pool.py b/tests/test_research_pool.py
+new file mode 100644
+index 0000000..0799565
+--- /dev/null
++++ b/tests/test_research_pool.py
+@@ -0,0 +1,50 @@
++import contextlib
++import io
++import json
++import tempfile
++import unittest
++from pathlib import Path
++from types import SimpleNamespace
++from unittest.mock import patch
++from tools import paper_pool
++
++class ResearchPoolRegressionTests(unittest.TestCase):
++    def test_rating_variants_and_missing_values(self):
++        for raw in (4.5, "4.5", [4.5], "[4.5]"):
++            with self.subTest(raw=raw):
++                self.assertEqual(paper_pool.mean_rating({"rating_avg": raw}), 4.5)
++        for raw in (["N/A"], [None], [True], ["NaN"], ["Infinity"], {}, True):
++            with self.subTest(raw=raw):
++                self.assertEqual(paper_pool.mean_rating({"rating_avg": raw, "recommendation_avg": [3.5]}), 3.5)
++        self.assertIsNone(paper_pool.mean_rating({"rating_avg": ["NaN"]}))
++
++    def test_years_validate_before_fetching(self):
++        self.assertEqual(paper_pool.years("2024-2026"), [2024,2025,2026])
++        self.assertEqual(paper_pool.years("2025"), [2025])
++        for value in ("2026-2023", "oops", "2024-", "2024-2025-2026"):
++            with self.subTest(value=value), self.assertRaises(SystemExit):
++                paper_pool.years(value)
++
++    def test_cache_build_search_keeps_papers_with_missing_scores(self):
++        with tempfile.TemporaryDirectory() as scratch:
++            root=Path(scratch); cache=root/'cache'; cache.mkdir(); gallery=root/'gallery'; gallery.mkdir()
++            rows=[{"title":"Evidence retrieval scalar", "rating_avg":4.5,"status":"Oral"},
++                  {"title":"Evidence retrieval unavailable", "rating_avg":["N/A"],"status":"Poster"},
++                  {"title":"Evidence retrieval fallback", "rating_avg":[None], "recommendation_avg":[3.5],"status":"Poster"},
++                  {"title":"Evidence retrieval scalar", "rating_avg":4.5,"status":"Oral"}]
++            (cache/'acl2025.json').write_text(json.dumps(rows),encoding='utf-8')
++            pool=root/'pool.jsonl.gz'
++            with patch.object(paper_pool,'GALLERY_POOL',gallery):
++                paper_pool.build(SimpleNamespace(cache=cache,output=pool))
++            records=list(paper_pool.load(pool))
++            self.assertEqual(len(records),3)
++            self.assertEqual([r['rating'] for r in records],[4.5,None,3.5])
++            stream=io.StringIO()
++            with contextlib.redirect_stdout(stream):
++                paper_pool.search(SimpleNamespace(pool=pool,query='Evidence',venue='acl',year=2025,status='',source='',n=10))
++            found=stream.getvalue()
++            self.assertIn('retrieval unavailable',found)
++            self.assertLess(found.index('retrieval scalar'),found.index('retrieval fallback'))
++            self.assertLess(found.index('retrieval fallback'),found.index('retrieval unavailable'))
++
++if __name__=='__main__': unittest.main()
+diff --git a/tests/test_visual_batch.py b/tests/test_visual_batch.py
+new file mode 100644
+index 0000000..b9aeeb5
+--- /dev/null
++++ b/tests/test_visual_batch.py
+@@ -0,0 +1,71 @@
++import base64
++import io
++import os
++from pathlib import Path
++import shutil
++import subprocess
++import sys
++import tempfile
++import unittest
++
++from PIL import Image
++
++ROOT=Path(__file__).resolve().parents[1]
++BASH=Path('C:/Program Files/Git/bin/bash.exe')
++
++def bash_path(path):
++    value=str(path).replace('\\','/')
++    return '/' + value[0].lower() + value[2:] if len(value)>1 and value[1]==':' else value
++
++@unittest.skipUnless(BASH.exists(), 'Git Bash required for batch shell tests')
++class BatchTests(unittest.TestCase):
++    def setUp(self):
++        self.temp=tempfile.TemporaryDirectory(); self.root=Path(self.temp.name)
++        self.figure=self.root/'figure space'; self.figure.mkdir()
++        (self.figure/'prompt.txt').write_text('Draw three candidates.',encoding='utf-8')
++        buf=io.BytesIO(); Image.new('RGB',(20,20),'blue').save(buf,format='PNG')
++        self.png=buf.getvalue(); self.mock=self.root/'mock.sh'
++    def tearDown(self): self.temp.cleanup()
++    def fake(self,mode='valid'):
++        data=base64.b64encode(self.png).decode()
++        if mode=='valid': body=f"for n in 1 2 3; do printf '%s' '{data}' | base64 -d > candidate-$n.png; done"
++        elif mode=='text': body="for n in 1 2 3; do printf 'not an image' > candidate-$n.png; done"
++        elif mode=='partial': body=f"printf '%s' '{data}' | base64 -d > candidate-1.png"
++        else: body='exit 7'
++        self.mock.write_text('#!/usr/bin/env bash\nprintf "run\\n" >> calls.txt\n'+body+'\n',encoding='utf-8')
++    def run_batch(self,*args):
++        env=os.environ.copy();env['CODEX_BIN']=bash_path(self.mock);env['PYTHON_BIN']=sys.executable.replace('\\','/')
++        return subprocess.run([str(BASH),str(ROOT/'tools/imagegen_batch.sh').replace('\\','/'),*map(str,args),str(self.figure).replace('\\','/')],env=env,capture_output=True,text=True,encoding='utf-8')
++    def test_text_named_png_must_fail(self):
++        self.fake('text'); result=self.run_batch()
++        self.assertEqual(result.returncode,1,result.stdout+result.stderr)
++        self.assertFalse((self.figure/'.imagegen-prompt.sha256').exists())
++    def test_valid_images_skip_then_changed_reference_regenerates(self):
++        self.fake();ref=self.root/'reference.png';ref.write_bytes(self.png)
++        self.assertEqual(self.run_batch('--reference',str(ref).replace('\\','/')).returncode,0)
++        self.assertEqual(self.run_batch('--reference',str(ref).replace('\\','/')).returncode,0)
++        self.assertEqual((self.figure/'calls.txt').read_text().count('run'),1)
++        Image.new('RGB',(20,20),'red').save(ref)
++        result=self.run_batch('--reference',str(ref).replace('\\','/'))
++        self.assertEqual(result.returncode,0,result.stdout+result.stderr)
++        self.assertEqual((self.figure/'calls.txt').read_text().count('run'),2)
++        self.assertEqual(len(list(self.figure.glob('.imagegen-previous.*'))),1)
++    def test_partial_and_cli_failure_never_stamp_success(self):
++        for mode in ['partial','failure']:
++            self.fake(mode); result=self.run_batch()
++            self.assertEqual(result.returncode,1,result.stdout+result.stderr)
++            self.assertFalse((self.figure/'.imagegen-prompt.sha256').exists())
++        self.fake();self.assertEqual(self.run_batch().returncode,0)
++    def test_corrupted_cached_candidate_is_not_skipped(self):
++        self.fake();self.assertEqual(self.run_batch().returncode,0)
++        (self.figure/'candidate-2.png').write_text('broken',encoding='utf-8')
++        self.assertEqual(self.run_batch().returncode,0)
++        self.assertEqual((self.figure/'calls.txt').read_text().count('run'),2)
++    def test_changed_prompt_keeps_previous_run_log(self):
++        self.fake();self.assertEqual(self.run_batch().returncode,0)
++        (self.figure/'prompt.txt').write_text('A changed prompt.',encoding='utf-8')
++        self.assertEqual(self.run_batch().returncode,0)
++        backup=next(self.figure.glob('.imagegen-previous.*'))
++        self.assertTrue((backup/'run.log').exists())
++
++if __name__=='__main__': unittest.main()
+diff --git a/tests/test_visual_regressions.py b/tests/test_visual_regressions.py
+new file mode 100644
+index 0000000..18489a3
+--- /dev/null
++++ b/tests/test_visual_regressions.py
+@@ -0,0 +1,122 @@
++import contextlib
++import importlib.util
++import io
++import json
++import os
++from pathlib import Path
++import subprocess
++import sys
++import tempfile
++import unittest
++from unittest.mock import patch
++
++import pymupdf
++from PIL import Image
++
++ROOT = Path(__file__).resolve().parents[1]
++
++def load(name):
++    spec = importlib.util.spec_from_file_location(name, ROOT / 'tools' / (name + '.py'))
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    return module
++
++class VisualRegressionTests(unittest.TestCase):
++    def setUp(self):
++        self.temp = tempfile.TemporaryDirectory()
++        self.path = Path(self.temp.name)
++    def tearDown(self):
++        self.temp.cleanup()
++    def run_tool(self, name, *args):
++        return subprocess.run([sys.executable, str(ROOT/'tools'/name), *map(str,args)], capture_output=True, text=True, encoding='utf-8')
++    def make_pdf(self, name, rects):
++        image = io.BytesIO()
++        Image.new('RGB', (200, 100), 'blue').save(image, format='PNG')
++        pdf = self.path / name
++        with pymupdf.open() as document:
++            page = document.new_page(width=600, height=800)
++            for rect in rects:
++                page.insert_image(rect, stream=image.getvalue())
++            document.save(pdf)
++        return pdf
++    def test_fig_qa_rejects_top_clipping(self):
++        pdf = self.make_pdf('top.pdf', [pymupdf.Rect(100,-10,300,90)])
++        result = self.run_tool('fig_qa.py', pdf, '--check', '--expect-figures', 1)
++        self.assertEqual(result.returncode, 1, result.stdout+result.stderr)
++    def test_fig_qa_rejects_bottom_clipping(self):
++        pdf = self.make_pdf('bottom.pdf', [pymupdf.Rect(100,720,300,820)])
++        result = self.run_tool('fig_qa.py', pdf, '--check', '--expect-figures', 1)
++        self.assertEqual(result.returncode, 1, result.stdout+result.stderr)
++    def test_fig_qa_reports_two_images_and_unknown_font(self):
++        pdf = self.make_pdf('valid.pdf', [pymupdf.Rect(100,100,300,200),pymupdf.Rect(100,300,300,400)])
++        result = self.run_tool('fig_qa.py', pdf, '--check', '--expect-figures', 2)
++        self.assertEqual(result.returncode,0,result.stderr)
++        report = json.loads(result.stdout)
++        self.assertEqual(len(report['figures']),2)
++        self.assertEqual(len(report['notes']),2)
++    def test_fig_qa_missing_figure_fails(self):
++        pdf = self.make_pdf('missing.pdf', [pymupdf.Rect(100,100,300,200)])
++        self.assertEqual(self.run_tool('fig_qa.py',pdf,'--check','--expect-figures',2).returncode,1)
++    def test_vector_figure_tiny_font_fails(self):
++        source=pymupdf.open(); srcpage=source.new_page(width=200,height=100)
++        srcpage.draw_rect(pymupdf.Rect(1,1,199,99),color=(0,0,1))
++        srcpage.insert_text((20,50),'tiny evidence label',fontsize=6)
++        pdf=self.path/'vector.pdf'
++        with pymupdf.open() as document:
++            page=document.new_page(width=600,height=800)
++            page.show_pdf_page(pymupdf.Rect(100,100,300,200),source,0)
++            document.save(pdf)
++        source.close()
++        result=self.run_tool('fig_qa.py',pdf,'--check','--expect-figures',1)
++        self.assertEqual(result.returncode,1,result.stdout+result.stderr)
++        self.assertTrue(any('min font' in failure for failure in json.loads(result.stdout)['fails']))
++    def test_contact_sheets_include_late_pages(self):
++        qa=load('fig_qa')
++        qa.write_contact_sheets([Image.new('RGB',(20,20),'blue') for _ in range(7)],self.path)
++        self.assertTrue((self.path/'pages_01-06.png').exists())
++        self.assertTrue((self.path/'pages_07-07.png').exists())
++    def test_prose_ignores_optional_citation_and_figure_paths(self):
++        prose = load('prose_scan')
++        text = r'Results match \citep[see][p. 2]{robust2024,novel}. \includegraphics[width=0.5\linewidth]{robust/novel.pdf}'
++        cleaned = prose.strip(text)
++        self.assertNotIn('novel',cleaned)
++        self.assertNotIn('robust',cleaned)
++    def test_prose_still_checks_visible_link_text(self):
++        prose = load('prose_scan')
++        cleaned=prose.strip(r'\href{https://example.org/robust}{A novel method}')
++        self.assertNotIn('robust', cleaned)
++        self.assertIn('novel',cleaned)
++    def test_prose_nested_include_and_real_word(self):
++        (self.path/'part.tex').write_text('A novel method.',encoding='utf-8')
++        main=self.path/'main.tex'; main.write_text(r'\input{part}',encoding='utf-8')
++        self.assertEqual(self.run_tool('prose_scan.py',main,'--check').returncode,1)
++    def test_prose_cycle_fails_cleanly(self):
++        main=self.path/'main.tex'; main.write_text(r'\input{main}',encoding='utf-8')
++        result=self.run_tool('prose_scan.py',main,'--check')
++        self.assertEqual(result.returncode,2)
++        self.assertIn('cyclic',result.stderr)
++    def test_crop_transparency_and_blank_failure(self):
++        src=self.path/'source.png'; dst=self.path/'out.png'
++        im=Image.new('RGBA',(200,200),(0,0,0,0)); im.paste((0,0,0,255),(80,80,120,120)); im.save(src)
++        self.assertEqual(self.run_tool('crop.py',src,dst,100).returncode,0)
++        with Image.open(dst) as cropped: self.assertEqual(cropped.size,(88,88))
++        Image.new('RGBA',(200,200),(0,0,0,0)).save(src)
++        self.assertEqual(self.run_tool('crop.py',src,self.path/'blank.png',100).returncode,1)
++        self.assertFalse((self.path/'blank.png').exists())
++    def test_crop_rejects_invalid_print_width(self):
++        self.assertEqual(self.run_tool('crop.py','missing.png','out.png','nan').returncode,2)
++    def test_gallery_unknown_id_fails(self):
++        result=self.run_tool('gallery.py','fetch','not-a-real-gallery-id','--out',self.path/'gallery')
++        self.assertNotEqual(result.returncode,0,result.stdout)
++    def test_gallery_same_basename_keeps_distinct_sources(self):
++        gallery=load('gallery')
++        from argparse import Namespace
++        entries=[{'id':'first','image':'a/figure.png'},{'id':'second','image':'b/figure.png'}]
++        with patch.object(gallery,'figures',return_value=entries), patch.object(gallery.urllib.request,'urlopen',side_effect=[io.BytesIO(b'first'),io.BytesIO(b'second')]) as request:
++            with contextlib.redirect_stdout(io.StringIO()):
++                gallery.fetch(Namespace(ids=['first','second'],out=str(self.path)))
++        self.assertEqual(request.call_count,2)
++        self.assertEqual({p.read_bytes() for p in self.path.glob('*.png')},{b'first',b'second'})
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git a/tools/experiment_review.py b/tools/experiment_review.py
+new file mode 100644
+index 0000000..2af7f61
+--- /dev/null
++++ b/tools/experiment_review.py
+@@ -0,0 +1,114 @@
++#!/usr/bin/env python3
++"""Bind ARIS experiment acceptance to a saved review and exact evidence bytes.
++
++This checks file integrity and declared reviewer families, not reviewer authenticity
++or the scientific truth of a claim. One orchestrator owns each ARIS run.
++"""
++from __future__ import annotations
++
++import argparse
++import hashlib
++import json
++import sys
++from pathlib import Path
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "third_party/aris/tools"))
++import run_state
++
++PREFIX = "bigauto-evidence:"
++
++
++def digest(path: Path) -> str:
++    return hashlib.sha256(path.read_bytes()).hexdigest()
++
++
++def local_file(root: Path, name: str) -> Path:
++    if not isinstance(name, str) or not name.strip():
++        raise ValueError("证据路径不能为空")
++    path = (root / name).resolve()
++    if not path.is_relative_to(root.resolve()) or not path.is_file():
++        raise ValueError(f"证据必须是项目内已有文件：{name}")
++    return path
++
++
++def validate_review(root: Path, run_id: str, phase: dict, path: Path) -> dict:
++    record = json.loads(path.read_text(encoding="utf-8-sig"))
++    if not isinstance(record, dict):
++        raise ValueError("评审回执必须是 JSON 对象")
++    if record.get("run_id") != run_id or record.get("phase") != phase["phase"]:
++        raise ValueError("评审回执对应的运行或阶段不一致")
++    if record.get("verdict") != "yes" or not isinstance(record.get("reviewer"), str) or not record["reviewer"].strip():
++        raise ValueError("只有有评审者身份的 yes 回执可验收；partial/no 先补证据或收窄结论")
++    evidence = record.get("evidence")
++    if not isinstance(evidence, dict) or not evidence:
++        raise ValueError("评审回执必须列出证据文件及 SHA-256")
++    checked = set()
++    for name, expected in evidence.items():
++        source = local_file(root, name)
++        if digest(source) != expected:
++            raise ValueError(f"证据已改变，需要重新评审：{name}")
++        checked.add(source)
++    if local_file(root, phase.get("artifact")) not in checked:
++        raise ValueError("评审回执未包含当前阶段的主产物")
++    return record
++
++
++def accept(root: str, run_id: str, phase_name: str, review: str) -> dict:
++    project = Path(root).resolve()
++    state = run_state.load_run(root, run_id)
++    phase = next((item for item in state["phases"] if item["phase"] == phase_name), None)
++    if phase is None:
++        raise ValueError(f"运行中没有阶段：{phase_name}")
++    path = local_file(project, review)
++    record = validate_review(project, run_id, phase, path)
++    handle = PREFIX + path.relative_to(project).as_posix() + "#" + digest(path)
++    # Upstream retains the family and phase-status checks; no force bypass is exposed.
++    return run_state.accept(root, run_id, phase_name, handle, record["reviewer"])
++
++
++def resume_point(root: str, run_id: str) -> dict | None:
++    project = Path(root).resolve()
++    state = run_state.load_run(root, run_id)
++    for phase in state["phases"]:
++        if phase["status"] == "accepted":
++            handle = phase.get("verdict_id") or ""
++            if not handle.startswith(PREFIX) or "#" not in handle:
++                raise ValueError(f"阶段 {phase['phase']} 的旧验收没有文件指纹；核对原证据后补回执，不自动重跑实验")
++            name, expected = handle[len(PREFIX):].rsplit("#", 1)
++            path = local_file(project, name)
++            if digest(path) != expected:
++                raise ValueError(f"评审回执已改变，需要重新验收：{name}")
++            record = validate_review(project, run_id, phase, path)
++            if record["reviewer"] != phase.get("reviewer"):
++                raise ValueError("状态中的评审者与回执不一致")
++        elif phase["status"] == "skipped":
++            continue
++        else:
++            # Same-family provisional is not a substitute for experiment acceptance.
++            return phase
++    return None
++
++
++def main() -> int:
++    parser = argparse.ArgumentParser(description="实验验收与续跑前的证据完整性检查")
++    sub = parser.add_subparsers(dest="command", required=True)
++    for command in ("accept", "resume"):
++        item = sub.add_parser(command)
++        item.add_argument("root")
++        item.add_argument("run_id")
++        if command == "accept":
++            item.add_argument("phase")
++            item.add_argument("review")
++    args = parser.parse_args()
++    try:
++        result = (accept(args.root, args.run_id, args.phase, args.review)
++                  if args.command == "accept" else resume_point(args.root, args.run_id))
++        print(json.dumps(result, ensure_ascii=False, indent=2))
++        return 0
++    except (ValueError, OSError, KeyError) as error:
++        print(f"未通过：{error}", file=sys.stderr)
++        return 1
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/tools/fig_qa.py b/tools/fig_qa.py
+index 9773ff3..a36e47c 100644
+--- a/tools/fig_qa.py
++++ b/tools/fig_qa.py
+@@ -19,10 +19,18 @@ def sizeable(rect, page):
+ 
+ 
+ def vector_form_boxes(page):
+-    if not page.get_xobjects():
++    xobjects = page.get_xobjects()
++    if not xobjects:
+         return []
+-    drawings = page.get_drawings(extended=True)
+     boxes = []
++    # Ordinary Form XObjects need not have a transparency group. Their top-level
++    # bounds are in PDF coordinates; convert before text extraction and QA.
++    for _, _, invoker, bounds in xobjects:
++        if invoker == 0:
++            rect = pymupdf.Rect(bounds) * page.transformation_matrix
++            if sizeable(rect, page) and not any(rect in outer for outer in boxes):
++                boxes.append(rect)
++    drawings = page.get_drawings(extended=True)
+     for group, clip in zip(drawings, drawings[1:]):
+         if group["type"] != "group" or clip["type"] != "clip":
+             continue
+@@ -119,7 +127,8 @@ def main():
+                     report["notes"].append(f"{location}: no extractable text; visually verify typography")
+                 elif minimum < args.min_pt:
+                     report["fails"].append(f"{location}: min font {minimum:g}pt < {args.min_pt:g}pt")
+-                if rect.x0 < page.rect.x0 + 20 or rect.x1 > page.rect.x1 - 20:
++                if (rect.x0 < page.rect.x0 + 20 or rect.x1 > page.rect.x1 - 20
++                        or rect.y0 < page.rect.y0 + 20 or rect.y1 > page.rect.y1 - 20):
+                     report["fails"].append(f"{location}: figure touches page margin (possible clipping)")
+                 if args.width_mm is not None:
+                     if source == "drawing cluster":
+diff --git a/tools/gallery.py b/tools/gallery.py
+index 5ffa1c0..df5dbc5 100644
+--- a/tools/gallery.py
++++ b/tools/gallery.py
+@@ -9,7 +9,7 @@ Used by ba-figure step 1: pick a few reference figures of the right pattern befo
+ 
+ Patterns: teaser, architecture, conceptual, pipeline, framework, taxonomy.
+ """
+-import argparse, json, re, sys, urllib.request
++import argparse, hashlib, json, re, sys, urllib.request
+ from collections import Counter
+ from pathlib import Path
+ 
+@@ -39,14 +39,20 @@ def fetch(a):
+     by_id = {f["id"]: f for f in figures()}
+     out = Path(a.out) if a.out else CACHE
+     out.mkdir(parents=True, exist_ok=True)
++    failed = False
+     for i in a.ids:
+         f = by_id.get(i)
+         if not f:
+-            print("unknown id", i); continue
+-        dst = out / Path(f["image"]).name
++            print("unknown id", i, file=sys.stderr)
++            failed = True
++            continue
++        # Distinct source directories can use the same filename. Cache by source.
++        source_key = hashlib.sha256(f["image"].encode("utf-8")).hexdigest()[:12]
++        dst = out / (source_key + "-" + Path(f["image"]).name)
+         if not dst.exists():
+             dst.write_bytes(urllib.request.urlopen(RAW.format(path=f["image"]), timeout=120).read())
+         print(dst)
++    return int(failed)
+ 
+ 
+ def patterns(_):
+@@ -61,8 +67,8 @@ def main():
+     p = sub.add_parser("fetch"); p.add_argument("ids", nargs="+"); p.add_argument("--out")
+     sub.add_parser("patterns")
+     a = ap.parse_args()
+-    {"search": search, "fetch": fetch, "patterns": patterns}[a.cmd](a)
++    return {"search": search, "fetch": fetch, "patterns": patterns}[a.cmd](a)
+ 
+ 
+ if __name__ == "__main__":
+-    main()
++    raise SystemExit(main())
+diff --git a/tools/imagegen_batch.sh b/tools/imagegen_batch.sh
+index 14b46de..9a85b3d 100755
+--- a/tools/imagegen_batch.sh
++++ b/tools/imagegen_batch.sh
+@@ -51,6 +51,12 @@ else
+   exit 2
+ fi
+ 
++python_bin="${PYTHON_BIN:-python}"
++if ! command -v "$python_bin" >/dev/null || ! "$python_bin" -c 'from PIL import Image' >/dev/null 2>&1; then
++  echo 'Python with Pillow is required to validate candidate PNGs; set PYTHON_BIN if needed.' >&2
++  exit 2
++fi
++
+ candidate_files=(candidate-1.png candidate-2.png candidate-3.png)
+ stamp=.imagegen-prompt.sha256
+ 
+@@ -59,6 +65,22 @@ complete() {
+   for file in "${candidate_files[@]}"; do
+     [[ -s $file && -f $file ]] || return 1
+   done
++  # A nonempty error page or a truncated PNG is not a generated figure.
++  "$python_bin" - "${candidate_files[@]}" <<'PY'
++import sys
++from PIL import Image
++try:
++    for filename in sys.argv[1:]:
++        with Image.open(filename) as image:
++            if image.format != "PNG":
++                raise ValueError(f"{filename}: expected PNG")
++            image.verify()
++        with Image.open(filename) as image:
++            image.load()
++except (OSError, ValueError, SyntaxError) as error:
++    print(f"Invalid candidate image: {error}", file=sys.stderr)
++    raise SystemExit(1)
++PY
+ }
+ 
+ run_figure() (
+@@ -103,7 +125,7 @@ run_figure() (
+   # Preserve previous candidates for review without accepting them as output
+   # for a different prompt or an unfinished run.
+   old_files=()
+-  for file in "${candidate_files[@]}" "$stamp"; do
++  for file in "${candidate_files[@]}" "$stamp" run.log; do
+     if [[ -f $file || -L $file ]]; then
+       old_files+=("$file")
+     fi
+@@ -120,7 +142,7 @@ run_figure() (
+     exit 1
+   fi
+   if ! complete; then
+-    echo "$directory: Codex exited without three nonempty candidates; see run.log" >&2
++    echo "$directory: Codex exited without three valid PNG candidates; see run.log" >&2
+     exit 1
+   fi
+   printf '%s\n' "$digest" >"$stamp" || exit 1
+diff --git a/tools/install.sh b/tools/install.sh
+index b18c889..157218f 100755
+--- a/tools/install.sh
++++ b/tools/install.sh
+@@ -14,24 +14,42 @@ case "$(uname -s)" in
+ esac
+ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ PROJECT="" PROFILE="$ROOT/profiles/default.sh" DRY=false INIT=false
++usage_error() { echo "安装参数错误：$*" >&2; exit 2; }
+ while [ $# -gt 0 ]; do
+   case "$1" in
+-    --profile) PROFILE="$2"; shift 2 ;;
++    --profile)
++      [ $# -ge 2 ] && [ -n "$2" ] && [[ "$2" != --* ]] || usage_error "--profile 需要配置文件路径"
++      PROFILE="$2"; shift 2 ;;
+     --dry-run) DRY=true; shift ;;
+     --init) INIT=true; shift ;;
+     -h|--help) sed -n 2,9p "$0"; exit 0 ;;
+-    *) PROJECT="$1"; shift ;;
++    --)
++      shift
++      [ $# -eq 1 ] && [ -z "$PROJECT" ] || usage_error "只能指定一个项目目录"
++      PROJECT="$1"; shift ;;
++    -*) usage_error "未知选项 $1" ;;
++    *)
++      [ -z "$PROJECT" ] || usage_error "只能指定一个项目目录"
++      PROJECT="$1"; shift ;;
+   esac
+ done
+-[ -n "$PROJECT" ] || { echo "usage: bash tools/install.sh <project_dir> [--dry-run] [--init]" >&2; exit 2; }
++[ -n "$PROJECT" ] || usage_error "需要项目目录；用 --help 查看用法"
++[ -f "$PROFILE" ] && [ -r "$PROFILE" ] || usage_error "无法读取配置文件 $PROFILE"
++# Validate the profile before creating any project files.
++# shellcheck source=/dev/null
++source "$PROFILE" || usage_error "配置文件执行失败：$PROFILE"
++for array_name in ARIS_SKILLS LINK_DIRS; do
++  declaration="$(declare -p "$array_name" 2>/dev/null)" || usage_error "配置缺少数组 $array_name"
++  [[ "$declaration" == "declare -a "* ]] || usage_error "$array_name 必须是数组"
++done
++[ "${#ARIS_SKILLS[@]}" -gt 0 ] || usage_error "ARIS_SKILLS 不能为空"
++[ ! -e "$PROJECT" ] || [ -d "$PROJECT" ] || usage_error "项目路径不是目录：$PROJECT"
+ if $DRY && [ ! -e "$PROJECT" ]; then
+   case "$PROJECT" in /*|[A-Za-z]:/*) ;; *) PROJECT="$PWD/$PROJECT" ;; esac
+ else
+   $DRY || mkdir -p -- "$PROJECT"
+   PROJECT="$(cd -- "$PROJECT" && pwd)"
+ fi
+-# shellcheck source=/dev/null
+-source "$PROFILE"
+ SK="$PROJECT/.claude/skills"
+ run() { if $DRY; then echo "(dry-run) $*"; else "$@"; fi; }
+ 
+diff --git a/tools/paper_pool.py b/tools/paper_pool.py
+index 6de88de..a69a170 100644
+--- a/tools/paper_pool.py
++++ b/tools/paper_pool.py
+@@ -16,7 +16,7 @@ recorded through the ba-topic and ba-survey workflows.
+ Personal fields such as emails, gender, ORCID, affiliations, and author lists are not
+ kept in the normalized pool.
+ """
+-import argparse, gzip, io, json, re, shutil, statistics, subprocess, sys, urllib.request
++import argparse, gzip, io, json, math, re, shutil, statistics, subprocess, sys, urllib.request
+ from collections import defaultdict
+ from contextlib import contextmanager
+ from pathlib import Path
+@@ -57,8 +57,13 @@ TIER = {"oral": 3, "outstanding": 3, "best": 3, "spotlight": 2, "poster": 1,
+ 
+ 
+ def years(spec):
+-    a, _, b = spec.partition("-")
+-    return list(range(int(a), int(b or a) + 1))
++    match = re.fullmatch(r"(\d{4})(?:-(\d{4}))?", spec.strip())
++    if not match:
++        raise SystemExit("years must be YYYY or YYYY-YYYY")
++    first, last = int(match[1]), int(match[2] or match[1])
++    if first > last:
++        raise SystemExit("year range must start before it ends")
++    return list(range(first, last + 1))
+ 
+ 
+ def venues(spec):
+@@ -176,8 +181,18 @@ def mean_rating(r):
+                 v = json.loads(v)
+             except ValueError:
+                 continue
+-        if isinstance(v, list) and v:
+-            return round(float(v[0]), 2)
++        # Upstream averages may be scalars or metric lists; preserve the first
++        # metric convention instead of averaging unrelated review dimensions.
++        if isinstance(v, list):
++            v = v[0] if v else None
++        if isinstance(v, bool):
++            continue
++        try:
++            value = float(v)
++        except (TypeError, ValueError, OverflowError):
++            continue
++        if math.isfinite(value):
++            return round(value, 2)
+     return None
+ 
+ 
+diff --git a/tools/prose_scan.py b/tools/prose_scan.py
+index 51ea253..72a7f31 100644
+--- a/tools/prose_scan.py
++++ b/tools/prose_scan.py
+@@ -36,9 +36,16 @@ def expand(path, active=None):
+ 
+ 
+ def strip(t):
+-    t = re.sub(r"\\(cite|citep|citet|ref|label|eqref|url|includegraphics|input)\{[^}]*\}", "", t)
++    # Citation keys, image paths and link targets are not reader-visible prose.
++    # Keep href's second argument so actual claims in link text are still checked.
++    options = r"(?:\s*\[[^\]]*\])*"
++    t = re.sub(r"\\(?:cite|citep|citet|ref|label|eqref|url|includegraphics|input)\*?"
++               + options + r"\s*\{[^}]*\}", "", t)
++    t = re.sub(r"\\href" + options + r"\s*\{[^}]*\}", "", t)
+     t = re.sub(r"\$[^$]*\$", "$m$", t)
+     return t
++
++
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("files", nargs="+")

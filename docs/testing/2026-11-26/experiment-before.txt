@@ -1,0 +1,6 @@
+{
+  "artifact_exists": false,
+  "review_exists": false,
+  "status": "accepted",
+  "resume": null
+}

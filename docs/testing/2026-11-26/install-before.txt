@@ -1,0 +1,186 @@
+test_dry_run_new_target_has_no_side_effects (test_install.InstallContractTests.test_dry_run_new_target_has_no_side_effects) ... ok
+test_help_has_no_side_effects (test_install.InstallContractTests.test_help_has_no_side_effects) ... ok
+test_incomplete_profile_rejected_before_mkdir (test_install.InstallContractTests.test_incomplete_profile_rejected_before_mkdir) ... FAIL
+test_missing_profile_argument_explains_error (test_install.InstallContractTests.test_missing_profile_argument_explains_error) ... FAIL
+test_missing_profile_rejected_before_mkdir (test_install.InstallContractTests.test_missing_profile_rejected_before_mkdir) ... FAIL
+test_two_project_paths_rejected_without_writes (test_install.InstallContractTests.test_two_project_paths_rejected_without_writes) ... FAIL
+test_unknown_option_rejected_without_writes (test_install.InstallContractTests.test_unknown_option_rejected_without_writes) ... FAIL
+
+======================================================================
+FAIL: test_incomplete_profile_rejected_before_mkdir (test_install.InstallContractTests.test_incomplete_profile_rejected_before_mkdir)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tested-checkout>\tests\test_install.py", line 56, in test_incomplete_profile_rejected_before_mkdir
+    self.assert_rejected_without_project(self.project, '--profile', profile)
+  File "<tested-checkout>\tests\test_install.py", line 31, in assert_rejected_without_project
+    self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+AssertionError: 0 != 2 : == BigAuto skills
+link ba-converge
+link ba-deepread
+link ba-figure
+link ba-findings
+link ba-format
+link ba-main-exp
+link ba-pilot
+link ba-plot
+link ba-robust
+link ba-support-exp
+link ba-survey
+link ba-table
+link ba-topic
+link ba-writing
+link bigauto
+== upstream skills
+== ARIS (1 skills via install_aris.sh)
+
+Done. In <tested-checkout>rts/install-scratch/case-4hst3_km/project with spaces start Claude Code and say: "�� bigauto ��ѡ�⿪ʼ" (or invoke /bigauto).
+Cross-model review (ARIS reviewer): one-time setup, see docs/install.md ��Reviewer.
+Repo tools (paper pool, gallery, fig QA): python "<tested-checkout>/tools/<tool>.py" ...
+
+
+======================================================================
+FAIL: test_missing_profile_argument_explains_error (test_install.InstallContractTests.test_missing_profile_argument_explains_error)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tested-checkout>\tests\test_install.py", line 45, in test_missing_profile_argument_explains_error
+    self.assertEqual(result.returncode, 2, result.stderr)
+AssertionError: 1 != 2 : <tested-checkout>\tools\install.sh: line 19: $2: unbound variable
+
+
+======================================================================
+FAIL: test_missing_profile_rejected_before_mkdir (test_install.InstallContractTests.test_missing_profile_rejected_before_mkdir)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tested-checkout>\tests\test_install.py", line 51, in test_missing_profile_rejected_before_mkdir
+    self.assert_rejected_without_project(self.project, '--profile', self.base / 'missing.sh')
+  File "<tested-checkout>\tests\test_install.py", line 31, in assert_rejected_without_project
+    self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+AssertionError: 1 != 2 : <tested-checkout>\tools\install.sh: line 34: <tested-checkout>rts\install-scratch\case-3q5p7yk3\missing.sh: No such file or directory
+
+
+======================================================================
+FAIL: test_two_project_paths_rejected_without_writes (test_install.InstallContractTests.test_two_project_paths_rejected_without_writes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tested-checkout>\tests\test_install.py", line 40, in test_two_project_paths_rejected_without_writes
+    self.assert_rejected_without_project(self.project, other)
+  File "<tested-checkout>\tests\test_install.py", line 31, in assert_rejected_without_project
+    self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+AssertionError: 0 != 2 : == BigAuto skills
+link ba-converge
+link ba-deepread
+link ba-figure
+link ba-findings
+link ba-format
+link ba-main-exp
+link ba-pilot
+link ba-plot
+link ba-robust
+link ba-support-exp
+link ba-survey
+link ba-table
+link ba-topic
+link ba-writing
+link bigauto
+== upstream skills
+link ccf-common
+link ccf-experiment-designer
+link ccf-humanization
+link ccf-idea-optimizer
+link ccf-idea-reviewer
+link ccf-integrity-auditor
+link ccf-latex-templates
+link ccf-literature-monitor
+link ccf-literature-searcher
+link ccf-paper-reviewer
+link ccf-paper-to-exemplar
+link ccf-paper-writer
+link ccf-pipeline-orchestrator
+link ccf-project-scaffolder
+link ccf-rebuttal-writer
+link ccf-research-engineer
+link ccf-skill-forger
+link ccf-submission-checker
+link ccf-visual-composer
+link session-handoff
+link goal-pulse
+link anti-defensive-writing
+link anti-defensive-writing-en
+link research-paper-writing
+link figmirror
+link paperbanana
+link draw-in-method
+link pptx
+link pdf
+== ARIS (30 skills via install_aris.sh)
+
+Done. In <tested-checkout>rts/install-scratch/case-1c2rvsgq/other start Claude Code and say: "�� bigauto ��ѡ�⿪ʼ" (or invoke /bigauto).
+Cross-model review (ARIS reviewer): one-time setup, see docs/install.md ��Reviewer.
+Repo tools (paper pool, gallery, fig QA): python "<tested-checkout>/tools/<tool>.py" ...
+
+
+======================================================================
+FAIL: test_unknown_option_rejected_without_writes (test_install.InstallContractTests.test_unknown_option_rejected_without_writes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tested-checkout>\tests\test_install.py", line 35, in test_unknown_option_rejected_without_writes
+    self.assert_rejected_without_project(self.project, '--inti')
+  File "<tested-checkout>\tests\test_install.py", line 31, in assert_rejected_without_project
+    self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+AssertionError: 0 != 2 : == BigAuto skills
+link ba-converge
+link ba-deepread
+link ba-figure
+link ba-findings
+link ba-format
+link ba-main-exp
+link ba-pilot
+link ba-plot
+link ba-robust
+link ba-support-exp
+link ba-survey
+link ba-table
+link ba-topic
+link ba-writing
+link bigauto
+== upstream skills
+link ccf-common
+link ccf-experiment-designer
+link ccf-humanization
+link ccf-idea-optimizer
+link ccf-idea-reviewer
+link ccf-integrity-auditor
+link ccf-latex-templates
+link ccf-literature-monitor
+link ccf-literature-searcher
+link ccf-paper-reviewer
+link ccf-paper-to-exemplar
+link ccf-paper-writer
+link ccf-pipeline-orchestrator
+link ccf-project-scaffolder
+link ccf-rebuttal-writer
+link ccf-research-engineer
+link ccf-skill-forger
+link ccf-submission-checker
+link ccf-visual-composer
+link session-handoff
+link goal-pulse
+link anti-defensive-writing
+link anti-defensive-writing-en
+link research-paper-writing
+link figmirror
+link paperbanana
+link draw-in-method
+link pptx
+link pdf
+== ARIS (30 skills via install_aris.sh)
+
+Done. In <tested-checkout>rts/install-scratch/case-ehtcb6fs/--inti start Claude Code and say: "�� bigauto ��ѡ�⿪ʼ" (or invoke /bigauto).
+Cross-model review (ARIS reviewer): one-time setup, see docs/install.md ��Reviewer.
+Repo tools (paper pool, gallery, fig QA): python "<tested-checkout>/tools/<tool>.py" ...
+
+
+----------------------------------------------------------------------
+Ran 7 tests in 84.707s
+
+FAILED (failures=5)

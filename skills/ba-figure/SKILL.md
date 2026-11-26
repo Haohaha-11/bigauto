@@ -26,7 +26,7 @@ description: "BigAuto 非数据图：用选定的参考图直接指导 Codex 生
 2. **把参考图送进生图**
    - 用当前会话的 Codex 原生生图，将选定的图片文件作为实际视觉输入。Claude 可经 `aris:paper-illustration-image2` 调本机 Codex，确认生成会话确实读到了图。若后端只能收文字或图片未读到，换能传图的入口，或明确标注所得仅为文字草稿。文件名、链接和风格笔记是溯源材料。
    - 用 `prompts/hero_figure.md` 写短 prompt，交代读者要理解的问题、案例和科研上必须准确的关系。保留关键名称、因果顺序、数据出处等必要约束，构图、分面、配色、插图与批注按参考和内容发挥。首版先判断方向，确有必要再比较多个候选。
-   - 需要批量出图时，给每个图目录准备 `prompt.txt`，用 `bash tools/imagegen_batch.sh --reference <图片文件> Writing/figures/<name> [...]` 把图片附给本机 Codex。可重复传 `--reference`。批量任务的输出约定见 `prompts/imagegen_common.txt`。
+   - 需要批量出图时，给每个图目录准备 `prompt.txt`，用 `bash tools/imagegen_batch.sh --reference <图片文件> Writing/figures/<name> [...]` 把图片附给本机 Codex。可重复传 `--reference`。批处理用 Python + Pillow 解码核验三张 PNG；Python 不在默认路径时设置 `PYTHON_BIN`。失败重跑会保留旧图和运行日志，输入相同但缓存图损坏时也会重生成。批量任务的输出约定见 `prompts/imagegen_common.txt`。
    - 成图与参考并排看，指出参考的哪些表达方式在成图里起了作用。再核对图中文字、事件、箭头和证据语义。已有图风格对路时，优先定点修错，保留画面结构。
 3. **矢量化（PDF 与 PPT）**
    - 可编辑重建：`ccfa:ccf-visual-composer` 的 editable-reconstruction 模式（`references/architecture-diagram-generation.md`、`references/editable-pptx.md`），或 `third_party/handoff-skills/draw-in-method`（输出原生 PPTX / Draw.io）；PPTX 细节用 `third_party/anthropic-skills/skills/pptx`。
