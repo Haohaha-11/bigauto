@@ -32,4 +32,4 @@ description: "BigAuto 表：区分主表与次表（正文还是附录），按 
 
 - 主表 ≤2 张且每张对应正文 finding；
 - 表由脚本生成；排版符合上面的要点；
-- `aris:paper-claim-audit` 核对正文数字与表一致。
+- `aris:paper-claim-audit` 核对正文数字与表一致。`tools/fig_qa.py` 不负责表格识别与验收；表的字号、宽度和裁切需在编译后对照渲染页面检查。

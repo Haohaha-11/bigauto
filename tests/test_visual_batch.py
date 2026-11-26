@@ -40,6 +40,7 @@ class BatchTests(unittest.TestCase):
         self.fake('text'); result=self.run_batch()
         self.assertEqual(result.returncode,1,result.stdout+result.stderr)
         self.assertFalse((self.figure/'.imagegen-prompt.sha256').exists())
+        self.assertFalse((self.figure/'.imagegen-active').exists())
     def test_valid_images_skip_then_changed_reference_regenerates(self):
         self.fake();ref=self.root/'reference.png';ref.write_bytes(self.png)
         self.assertEqual(self.run_batch('--reference',str(ref).replace('\\','/')).returncode,0)
@@ -55,6 +56,7 @@ class BatchTests(unittest.TestCase):
             self.fake(mode); result=self.run_batch()
             self.assertEqual(result.returncode,1,result.stdout+result.stderr)
             self.assertFalse((self.figure/'.imagegen-prompt.sha256').exists())
+            self.assertFalse((self.figure/'.imagegen-active').exists())
         self.fake();self.assertEqual(self.run_batch().returncode,0)
     def test_corrupted_cached_candidate_is_not_skipped(self):
         self.fake();self.assertEqual(self.run_batch().returncode,0)
@@ -67,5 +69,53 @@ class BatchTests(unittest.TestCase):
         self.assertEqual(self.run_batch().returncode,0)
         backup=next(self.figure.glob('.imagegen-previous.*'))
         self.assertTrue((backup/'run.log').exists())
+
+    def test_lock_records_owner_and_success_cleans_lock(self):
+        self.fake()
+        self.mock.write_text(self.mock.read_text(encoding='utf-8').replace(
+            'printf "run\\n" >> calls.txt',
+            'cp .imagegen-active/owner.txt owner-observed.txt\nprintf "run\\n" >> calls.txt'), encoding='utf-8')
+        result=self.run_batch()
+        self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+        observed=(self.figure/'owner-observed.txt').read_text(encoding='utf-8')
+        self.assertRegex(observed,r'pid=[0-9]+')
+        self.assertIn('host=',observed)
+        self.assertIn('started_utc=',observed)
+        self.assertFalse((self.figure/'.imagegen-active').exists())
+    def test_legacy_lock_reports_manual_recovery_and_stays_intact(self):
+        self.fake();lock=self.figure/'.imagegen-active';lock.mkdir()
+        result=self.run_batch()
+        self.assertEqual(result.returncode,1,result.stdout+result.stderr)
+        self.assertIn('owner metadata unavailable',result.stderr)
+        self.assertIn('child processes',result.stderr)
+        self.assertIn('rmdir --',result.stderr)
+        self.assertTrue(lock.is_dir())
+        self.assertFalse((self.figure/'calls.txt').exists())
+    def test_unknown_owner_is_not_automatically_reclaimed(self):
+        self.fake();lock=self.figure/'.imagegen-active';lock.mkdir()
+        metadata='pid=999999999\nhost=another-host\nstarted_utc=2000-01-01T00:00:00Z\n'
+        (lock/'owner.txt').write_text(metadata,encoding='utf-8')
+        result=self.run_batch()
+        self.assertEqual(result.returncode,1,result.stdout+result.stderr)
+        self.assertIn('pid=999999999',result.stderr)
+        self.assertIn('another-host',result.stderr)
+        self.assertEqual((lock/'owner.txt').read_text(encoding='utf-8'),metadata)
+        self.assertFalse((self.figure/'calls.txt').exists())
+    def test_manual_recovery_commands_handle_spaces_and_allow_retry(self):
+        self.fake()
+        renamed=self.root/"figure ' space";self.figure.rename(renamed);self.figure=renamed
+        lock=self.figure/'.imagegen-active';lock.mkdir()
+        (lock/'owner.txt').write_text('pid=999999999\nhost=test-fixture\n',encoding='utf-8')
+        result=self.run_batch()
+        commands=[line.strip() for line in result.stderr.splitlines()
+                  if line.startswith('  rm -f -- ') or line.startswith('  rmdir -- ')]
+        self.assertEqual(len(commands),2,result.stderr)
+        # The fixture has no owner process. Execute only the emitted recovery commands.
+        cleanup=subprocess.run([str(BASH),'-c','\n'.join(commands)],capture_output=True,text=True)
+        self.assertEqual(cleanup.returncode,0,cleanup.stderr)
+        self.assertFalse(lock.exists())
+        retry=self.run_batch()
+        self.assertEqual(retry.returncode,0,retry.stdout+retry.stderr)
+        self.assertFalse(lock.exists())
 
 if __name__=='__main__': unittest.main()

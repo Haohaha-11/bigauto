@@ -1,0 +1,43 @@
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "C:\Users\user\Documents\Codex\2026-11-20\nin\work\bigauto-figure-update\tools\paper_pool.py", line 360, in match
+    return re.search(pat, text, re.I) is not None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\anaconda3.241215\Lib\re\__init__.py", line 177, in search
+    return _compile(pattern, flags).search(string)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\anaconda3.241215\Lib\re\__init__.py", line 307, in _compile
+    p = _compiler.compile(pattern, flags)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\anaconda3.241215\Lib\re\_compiler.py", line 745, in compile
+    p = _parser.parse(p, flags)
+        ^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\anaconda3.241215\Lib\re\_parser.py", line 979, in parse
+C++ matches plain C: True
+unaccepted: None
+    p = _parse_sub(source, state, flags & SRE_FLAG_VERBOSE, 0)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\anaconda3.241215\Lib\re\_parser.py", line 460, in _parse_sub
+    itemsappend(_parse(source, state, verbose, nested + 1,
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\anaconda3.241215\Lib\re\_parser.py", line 864, in _parse
+    raise source.error("missing ), unterminated subpattern",
+re.error: missing ), unterminated subpattern at position 1
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Codex\2026-11-20\nin\work\bigauto-figure-update\tools\paper_pool.py", line 423, in <module>
+    main()
+  File "C:\Users\user\Documents\Codex\2026-11-20\nin\work\bigauto-figure-update\tools\paper_pool.py", line 419, in main
+    handlers[a.cmd](a)
+  File "C:\Users\user\Documents\Codex\2026-11-20\nin\work\bigauto-figure-update\tools\paper_pool.py", line 367, in search
+    hits = [r for r in load(args.pool) if match(r, args.query)
+                       ^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Codex\2026-11-20\nin\work\bigauto-figure-update\tools\paper_pool.py", line 350, in load
+    with gzip.open(pool or POOL, "rt", encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\anaconda3.241215\Lib\gzip.py", line 61, in open
+    binary_file = GzipFile(filename, gz_mode, compresslevel)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\anaconda3.241215\Lib\gzip.py", line 192, in __init__
+    fileobj = self.myfileobj = builtins.open(filename, mode or 'rb')
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'D:\\learning\\bigauto-provider-review-20261127\\absent-pool.gz'

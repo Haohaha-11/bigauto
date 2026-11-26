@@ -22,9 +22,10 @@ class InstallContractTests(unittest.TestCase):
 
     def run_install(self, *args):
         env = os.environ.copy()
-        env['MSYS'] = 'winsymlinks:nativestrict'
+        # Exercise the normal Windows launch path; the installer must require real links itself.
+        env.pop('MSYS', None)
         return subprocess.run([BASH, str(ROOT / 'tools/install.sh'), *map(str, args)],
-                              cwd=self.base, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+                              cwd=self.base, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
 
     def assert_rejected_without_project(self, *args):
         result = self.run_install(*args)
@@ -55,6 +56,81 @@ class InstallContractTests(unittest.TestCase):
         profile.write_text('ARIS_SKILLS=(idea-creator)\n', encoding='utf-8')
         self.assert_rejected_without_project(self.project, '--profile', profile)
 
+    def test_conflicting_skill_does_not_report_success_or_change_root(self):
+        skill = self.project / '.claude/skills/ba-topic'
+        skill.mkdir(parents=True)
+        sentinel = skill / 'SKILL.md'
+        sentinel.write_text('Existing user-managed skill', encoding='utf-8')
+        marker = self.project / '.bigauto/root'
+        marker.parent.mkdir()
+        marker.write_text('existing-installation', encoding='utf-8')
+        before = {p.relative_to(self.project): p.read_bytes()
+                  for p in self.project.rglob('*') if p.is_file()}
+        profile = self.base / 'minimal.sh'
+        profile.write_text('ARIS_SKILLS=(research-wiki)\nLINK_DIRS=()\n', encoding='utf-8')
+        result = self.run_install(self.project, '--init', '--profile', profile)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('ba-topic', result.stderr)
+        self.assertNotIn('Done. In', result.stdout)
+        after = {p.relative_to(self.project): p.read_bytes()
+                 for p in self.project.rglob('*') if p.is_file()}
+        self.assertEqual(before, after)
+
+    def snapshot_project(self):
+        return {str(p.relative_to(self.project)): (
+            ('link', os.readlink(p)) if p.is_symlink() else
+            ('file', p.read_bytes()) if p.is_file() else ('directory', None))
+            for p in self.project.rglob('*')}
+
+    def test_upstream_link_conflict_rejected_before_any_project_write(self):
+        skill = self.project / '.claude/skills/session-handoff'
+        skill.mkdir(parents=True)
+        (skill / 'SKILL.md').write_text('User-owned upstream skill', encoding='utf-8')
+        profile = self.base / 'upstream.sh'
+        profile.write_text('ARIS_SKILLS=(research-wiki)\nLINK_DIRS=(third_party/hero/skills/session-handoff)\n', encoding='utf-8')
+        before = self.snapshot_project()
+        result = self.run_install(self.project, '--profile', profile, '--init')
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('session-handoff', result.stderr)
+        self.assertEqual(before, self.snapshot_project())
+        self.assertFalse((self.project / '.bigauto').exists())
+
+    def test_aris_conflict_rejected_before_bigauto_links_or_root_write(self):
+        skill = self.project / '.claude/skills/research-wiki'
+        skill.mkdir(parents=True)
+        (skill / 'SKILL.md').write_text('User-owned ARIS skill', encoding='utf-8')
+        profile = self.base / 'minimal.sh'
+        profile.write_text('ARIS_SKILLS=(research-wiki)\nLINK_DIRS=()\n', encoding='utf-8')
+        before = self.snapshot_project()
+        result = self.run_install(self.project, '--profile', profile, '--init')
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('research-wiki', result.stdout + result.stderr)
+        self.assertNotIn('Done. In', result.stdout)
+        self.assertEqual(before, self.snapshot_project())
+
+    def test_foreign_skill_symlink_is_preserved(self):
+        target = self.base / 'user skill'
+        target.mkdir()
+        (target / 'SKILL.md').write_text('Foreign skill', encoding='utf-8')
+        skill = self.project / '.claude/skills/ba-topic'
+        skill.parent.mkdir(parents=True)
+        skill.symlink_to(target, target_is_directory=True)
+        before = self.snapshot_project()
+        result = self.run_install(self.project, '--init')
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('ba-topic', result.stderr)
+        self.assertEqual(before, self.snapshot_project())
+        self.assertEqual((target / 'SKILL.md').read_text(encoding='utf-8'), 'Foreign skill')
+
+    def test_dry_run_reports_conflict_without_writes(self):
+        skill = self.project / '.claude/skills/ba-topic'
+        skill.mkdir(parents=True)
+        before = self.snapshot_project()
+        result = self.run_install(self.project, '--dry-run', '--init')
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('ba-topic', result.stderr)
+        self.assertEqual(before, self.snapshot_project())
+
     def test_help_has_no_side_effects(self):
         result = self.run_install('--help')
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -66,6 +142,8 @@ class InstallContractTests(unittest.TestCase):
         state = self.project / 'bigauto.yaml'
         self.assertTrue(state.is_file())
         self.assertTrue((self.project / '.claude/skills/bigauto/SKILL.md').is_file())
+        self.assertTrue((self.project / '.claude/skills/bigauto').is_symlink())
+        self.assertTrue((self.project / '.claude/skills/research-wiki').is_symlink())
         self.assertTrue((self.project / '.aris/installed-skills.txt').is_file())
         state.write_text('project: 已有人类决定\nstage: pilot\n', encoding='utf-8')
         protected = self.project / 'Research/topic-board.md'

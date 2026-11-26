@@ -1,0 +1,21 @@
+{
+  "baseline": "fd0dbd583185c921ba23ce1f4dfd369ab76a32b6",
+  "input_sha256": "e63084c535283ab0b0d33f8ff237d39337ba18ad44401cea588839e2733aef78",
+  "files": {
+    "skills/ba-figure/SKILL.md": "9087046437ab9cc1e2f0fe2628884db36c4c7787ad1518a0093233056c3e2007",
+    "skills/ba-plot/SKILL.md": "e326b13ae88a6b1b6a7bd4614c83fce6459efe4c8dabedef2984b6c1b3866bcc",
+    "skills/ba-robust/SKILL.md": "87b450581f454e81b6c30cbde4ad4971e1cad2f9f983aafbe27c1af2973f4539",
+    "skills/ba-table/SKILL.md": "c69af94758e30b2d91b8ce3c53718f2a6bf394106069bafc8f81111a7e5bb2f9",
+    "skills/ba-writing/SKILL.md": "455f4c53b5559bff9f8c9afd8ead57fcc9b73c6e7d9b543f27099639727a6d19",
+    "tests/test_install.py": "c80e8958093221f5d5467b23f6a7c5c858f2c514ffe52641fddbadb60339912c",
+    "tests/test_research_pool.py": "7bdd014796655dc4c37cbd17d60b25ae0eedc9defde024c210159af23275e784",
+    "tests/test_visual_batch.py": "2b46a9429e44fe7d2a05c0cec55894d800eed964946b35f966de9c19eaa5c985",
+    "tests/test_visual_regressions.py": "3ea706149f753d7ca05a8e2f822664beea1b244d771d9396856ccd468b276d1b",
+    "tools/fig_qa.py": "2d8c4d28af33fac70a53472bbc470e7aac21d232f14311c1f5cced619140dcc1",
+    "tools/gallery.py": "54849512fab487355f6020f97f536385ee9e9108e60de413786e557ac8fe33ae",
+    "tools/imagegen_batch.sh": "024fdbb694a31736447408b7cebb7b1fb228887dbb41fb05c18ebf6c744df01b",
+    "tools/install.sh": "57c10acae6820c502eaa8bbc522c2905b140746a3830eb63b7a24ea68e3be1d1",
+    "tools/paper_pool.py": "06dd6762993494d62d1d1cb01ac9aeee1cfb12fcda1c69a60483a56a5426dc8e",
+    "tools/prose_scan.py": "811117429cc29590d281a0262f0af1818f17b039da02b3b7cd850bf8e1fa6bd2"
+  }
+}

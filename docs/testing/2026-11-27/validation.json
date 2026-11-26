@@ -1,0 +1,196 @@
+{
+  "baseline": "fd0dbd583185c921ba23ce1f4dfd369ab76a32b6",
+  "validated_at": "2026-11-26T17:31:43.112456+00:00",
+  "tests": {
+    "noninstall": 62,
+    "install": 13,
+    "total": 75,
+    "status": "passed"
+  },
+  "references": {
+    "files": 25,
+    "missing": 0
+  },
+  "diff_check": "passed for tools/skills/tests; raw evidence whitespace preserved",
+  "source_matches_external_verification": true,
+  "external_calls": [
+    {
+      "requested_model": "glm-5.3",
+      "phase": "initial",
+      "status": "incomplete",
+      "finish_reason": "length",
+      "request_ids": [
+        "chatcmpl-29431d8c-138c-9a8c-b3f4-c2e5ea8ff380"
+      ],
+      "usage": {
+        "completion_tokens": 14000,
+        "prompt_tokens": 55660,
+        "total_tokens": 69660,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 13998,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0
+        }
+      },
+      "elapsed_seconds": 174.25
+    },
+    {
+      "requested_model": "kimi-k3",
+      "phase": "initial",
+      "status": "incomplete",
+      "finish_reason": "length",
+      "request_ids": [
+        "chatcmpl-1f943215-65f4-9be1-bee5-a52596e4441e"
+      ],
+      "usage": {
+        "completion_tokens": 14002,
+        "prompt_tokens": 54433,
+        "total_tokens": 68435,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 14002,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "text_tokens": 54433
+        }
+      },
+      "elapsed_seconds": 374.53
+    },
+    {
+      "requested_model": "glm-5.3",
+      "phase": "low-effort",
+      "status": "completed",
+      "finish_reason": "stop",
+      "request_ids": [
+        "chatcmpl-0036cf62-0b6e-905f-a061-e3fdd09505a3"
+      ],
+      "usage": {
+        "completion_tokens": 11834,
+        "prompt_tokens": 55660,
+        "total_tokens": 67494,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 9197,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0
+        }
+      },
+      "elapsed_seconds": 179.31
+    },
+    {
+      "requested_model": "glm-5.3",
+      "phase": "retry",
+      "status": "incomplete",
+      "finish_reason": "length",
+      "request_ids": [
+        "chatcmpl-e77acec6-6f0f-986b-8861-e234ac5e0201"
+      ],
+      "usage": {
+        "completion_tokens": 32768,
+        "prompt_tokens": 55660,
+        "total_tokens": 88428,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 32766,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 55552
+        }
+      },
+      "elapsed_seconds": 458.25
+    },
+    {
+      "requested_model": "kimi-k3",
+      "phase": "retry",
+      "status": "completed",
+      "finish_reason": "stop",
+      "request_ids": [
+        "chatcmpl-9495e69c-8dff-9213-a564-85ff2e2c7f64"
+      ],
+      "usage": {
+        "completion_tokens": 3914,
+        "prompt_tokens": 54366,
+        "total_tokens": 58280,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "text_tokens": 54366
+        }
+      },
+      "elapsed_seconds": 112.84
+    },
+    {
+      "requested_model": "glm-5.3",
+      "phase": "verification",
+      "status": "completed",
+      "finish_reason": "stop",
+      "request_ids": [
+        "chatcmpl-7d9794c0-e589-94cb-ae9f-03ce6399e82c"
+      ],
+      "usage": {
+        "completion_tokens": 4902,
+        "prompt_tokens": 17960,
+        "total_tokens": 22862,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 3561,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0
+        }
+      },
+      "elapsed_seconds": 69.87
+    },
+    {
+      "requested_model": "kimi-k3",
+      "phase": "verification",
+      "status": "completed",
+      "finish_reason": "stop",
+      "request_ids": [
+        "chatcmpl-d080f925-06c9-9cb7-bca5-90d86fe2d3e4"
+      ],
+      "usage": {
+        "completion_tokens": 528,
+        "prompt_tokens": 18037,
+        "total_tokens": 18565,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "text_tokens": 18037
+        }
+      },
+      "elapsed_seconds": 19.0
+    }
+  ]
+}

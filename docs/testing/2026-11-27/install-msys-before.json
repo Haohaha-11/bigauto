@@ -1,0 +1,8 @@
+{
+  "MSYS": "unset",
+  "returncode": 0,
+  "stdout": "not-a-link\n",
+  "stderr": "",
+  "python_is_symlink": false,
+  "file_available": true
+}

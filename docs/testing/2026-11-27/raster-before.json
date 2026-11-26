@@ -1,0 +1,27 @@
+{
+  "returncode": 0,
+  "report": {
+    "pdf": "C:\\Users\\user\\AppData\\Local\\Temp\\tmptis0goox\\raster.pdf",
+    "pages": 1,
+    "page_size_mm": [
+      211.7,
+      282.2
+    ],
+    "margin_pt": 20,
+    "figures": [
+      {
+        "page": 1,
+        "kind": "image",
+        "source": "image",
+        "width_mm": 70.6,
+        "height_mm": 35.3,
+        "min_font_pt": null,
+        "n_text_spans": 0
+      }
+    ],
+    "fails": [],
+    "notes": [
+      "p1 image: no extractable text; visually verify typography"
+    ]
+  }
+}

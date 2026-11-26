@@ -24,10 +24,10 @@ description: "BigAuto 数据图：先确定范围（参考论文的图）、再�
    - 样式底座：`styles/bigauto.mplstyle`（Times、8pt 下限、Okabe-Ito、去顶右脊线）；期刊另有要求时叠加 `third_party/scienceplots` 的对应样式。尺寸用 `tools/bigauto_style.py` 按栏宽出图，使用预设或给 `figure()` 传入实测的 `width_inches`。用约束布局安排图内留白，导出时保留画布尺寸。
    - 数据只来自 `Experiment/` 下的结果文件，脚本放在 `Writing/figures/<name>/build.py`，能一条命令重画。
 5. **caption**：第一句是 takeaway，第二句写设定（分母、模型、条件），误差注明是什么区间。
-6. **QA**：`python tools/fig_qa.py Writing/paper/main.pdf --check --expect-figures <正文图数>`。全部图采用同一栏宽时加 `--width-mm <实测栏宽>`；有多个宽度时逐图比对报告。小多图共享坐标轴和图例，空面板不进正文，同一实体全文同色。
+6. **QA**：`python tools/fig_qa.py Writing/paper/main.pdf --check --expect-figures <正文图数>`。全部图采用同一栏宽时加 `--width-mm <实测栏宽>`；有多个宽度时逐图比对报告。`--check` 返回 1 表示检测到不合格项，返回 2 表示含位图或无可提取文字、字号待人工复核；在图目录记录对最终 PDF 和源件的复核依据与结论，不能把待复核当作通过。小多图共享坐标轴和图例，空面板不进正文，同一实体全文同色。
 
 ## 过门
 
 - 每张图对应 FIGURE_PLAN 中的一个 finding 和一个对比；
 - 脚本可复跑、数据路径可追溯；
-- fig_qa 通过；caption 首句是结论。
+- fig_qa 的 `fails` 为空，`needs_review` 已逐项复核并记录；caption 首句是结论。

@@ -1,0 +1,7 @@
+-- 3 matches
+TIERS {'Submitted': 1, 'Under Review': 1, '': 1, 'Oral': 3, 'Not Oral': 3, 'Reject (oral-nominated)': 0, 'Withdrawn': 0, 'Poster': 1, 'Accept (Spotlight)': 2}
+[iclr2025 paperlists Oral         5] Fixture 3: Oral  
+[iclr2025 paperlists Not Oral     5] Fixture 4: Not Oral  
+[iclr2025 paperlists Reject (oral-nominated)    5] Fixture 5: Reject (oral-nominated)  
+venue year  total  accepted  oral+spot  mean_rating(accepted)  mean_rating(rejected)
+iclr  2025      9         7          3                   5.00                   5.00

@@ -13,6 +13,8 @@ recorded through the ba-topic and ba-survey workflows.
       [--status oral,spotlight] [--source paperlists] [--pool FILE] [-n 30]
   python tools/paper_pool.py stats "keyword[|keyword]" [--pool FILE]
 
+Queries use literal keyword alternatives separated by |. Add --regex for regular expressions.
+
 Personal fields such as emails, gender, ORCID, affiliations, and author lists are not
 kept in the normalized pool.
 """
@@ -52,8 +54,8 @@ SOURCES = {
     "papers.cool": "current-paper discovery through arXiv category and time views",
     "arxiv": "primary-preprint verification, IDs, abstracts, and PDFs via aris:arxiv",
 }
-TIER = {"oral": 3, "outstanding": 3, "best": 3, "spotlight": 2, "poster": 1,
-        "technical": 1, "findings": 1, "long": 1, "short": 1, "accept": 1}
+TIER = {"oral": 3, "outstanding": 3, "best": 3, "spotlight": 2, "highlight": 2, "poster": 1,
+        "technical": 1, "findings": 1, "finding": 1, "long": 1, "short": 1, "accept": 1}
 
 
 def years(spec):
@@ -166,11 +168,52 @@ def fetch(args):
             print("fetched", out.name, f"{len(data)/1e6:.1f}MB", f"via {source}")
 
 
+def status_info(status):
+    """Return a decision and affirmative presentation labels, never infer acceptance from silence."""
+    s = text_value(status).strip().lower()
+    s = re.sub(r"[-_]", " ", s)
+    # Negated distinctions and nominations are not presentation decisions.
+    s = re.sub(r"\b(?:not|non|no)\s+(?:selected\s+for\s+)?(?:oral|spotlight|highlight|poster|best|outstanding|technical|findings?|long|short|rejected?)\b", "", s)
+    if re.search(r"\bwithdraw(?:n|al)?\b", s):
+        return "withdrawn", set()
+    if re.search(r"\b(?:reject(?:ed|ion)?|desk\s+reject(?:ed|ion)?|not\s+accept(?:ed)?)\b", s):
+        return "rejected", set()
+    if re.search(r"\b(?:submitted|under\s+review|pending|awaiting)\b", s):
+        return "unknown", set()
+    labels = {key for key in TIER if re.search(
+        r"\b" + key + (r"(?:ed)?" if key == "accept" else "")
+        + r"\b(?!\s+(?:nominat\w*|candidate|consideration)\b)", s)}
+    return ("accepted", labels) if labels else ("unknown", set())
+
+
 def tier(status):
-    s = (status or "").lower()
-    if "reject" in s or "withdraw" in s or "desk" in s:
+    decision, labels = status_info(status)
+    if decision in {"rejected", "withdrawn"}:
         return 0
-    return next((t for k, t in TIER.items() if k in s), 1)
+    return max((TIER[label] for label in labels), default=None)
+
+
+def record_tier(record):
+    status_tier = tier(record.get("status"))
+    # Awards may elevate an accepted paper, but cannot override a rejection,
+    # withdrawal, or an unknown decision (including legacy pool tier values).
+    if status_tier is None or status_tier == 0:
+        return status_tier
+    return max(status_tier, tier(record.get("award")) or 0)
+
+
+def status_matches(status, requested):
+    decision, labels = status_info(status)
+    aliases = {"accept": "accepted", "reject": "rejected", "withdraw": "withdrawn"}
+    for name in requested:
+        if aliases.get(name, name) == decision:
+            return True
+        if decision == "accepted" and name in labels:
+            return True
+        # Preserve exact queries for upstream labels such as Submitted.
+        if name == text_value(status).strip().lower():
+            return True
+    return False
 
 
 def mean_rating(r):
@@ -181,8 +224,8 @@ def mean_rating(r):
                 v = json.loads(v)
             except ValueError:
                 continue
-        # Upstream averages may be scalars or metric lists; preserve the first
-        # metric convention instead of averaging unrelated review dimensions.
+        # Paper Copilot rating_avg is [mean, std] in ICLR 2024 records,
+        # not per-reviewer ratings. Never average the summary components.
         if isinstance(v, list):
             v = v[0] if v else None
         if isinstance(v, bool):
@@ -234,7 +277,6 @@ def write_pool(cache, fo):
             status = text_value(r.get("status", ""))
             award = text_value(r.get("award", ""))
             rating = mean_rating(r)
-            status_tier = tier(status)
             reviewers = r.get("reviewers") or ""
             if isinstance(reviewers, list):
                 n_reviews = len(reviewers)
@@ -248,7 +290,7 @@ def write_pool(cache, fo):
                 "title": text_value(r.get("title", "")).strip(),
                 "status": status,
                 "award": award,
-                "tier": max(status_tier, tier(award)) if status_tier else 0,
+                "tier": record_tier({"status": status, "award": award}),
                 "track": text_value(r.get("track", "")),
                 "area": text_value(r.get("primary_area", "")),
                 "keywords": text_value(r.get("keywords", "")),
@@ -294,7 +336,7 @@ def gallery_fallback(fo, seen, have):
             status = (r.get("accept_tier") or r.get("award") or "Accept").strip() or "Accept"
             rec = {"venue": v, "venue_name": VENUE_LABELS.get(v, v.upper()), "year": year,
                    "id": r.get("id", ""), "title": r.get("title", "").strip(), "status": status,
-                   "award": r.get("award", ""), "tier": max(1, tier(status)), "track": "main", "area": "",
+                   "award": r.get("award", ""), "tier": record_tier({"status": status, "award": r.get("award", "")}), "track": "main", "area": "",
                    "keywords": "", "tldr": "", "abstract": "", "rating": None, "n_reviews": 0,
                    "quality_signal": "venue_status", "url": r.get("page", ""), "source": "gallery-pool"}
             if rec["title"] and record_key(rec) not in seen:
@@ -307,26 +349,44 @@ def gallery_fallback(fo, seen, have):
 
 
 def load(pool=None):
-    with gzip.open(pool or POOL, "rt", encoding="utf-8") as f:
+    path = Path(pool or POOL)
+    if not path.is_file():
+        raise SystemExit(f"Paper pool missing: {path}. Run `python tools/paper_pool.py fetch --venues core` "
+                         f"then `python tools/paper_pool.py build --output \"{path}\"`.")
+    with gzip.open(path, "rt", encoding="utf-8") as f:
         for line in f:
-            yield json.loads(line)
+            record = json.loads(line)
+            record["tier"] = record_tier(record)
+            yield record
+
+
+def compile_query(query, regex=False):
+    """Keywords are literal; a vertical bar separates alternatives unless --regex is explicit."""
+    if not regex:
+        return re.compile("|".join(re.escape(term) for term in query.split("|")), re.I)
+    try:
+        return re.compile(query, re.I)
+    except re.error as exc:
+        raise SystemExit(f"Invalid --regex query: {exc}. Remove --regex to search literal keywords.") from None
 
 
 def match(rec, pat):
     text = " ".join([rec.get("title", ""), rec.get("keywords", ""), rec.get("area", ""),
                       rec.get("tldr", ""), rec.get("abstract", "")])
-    return re.search(pat, text, re.I) is not None
+    compiled = compile_query(pat) if isinstance(pat, str) else pat
+    return compiled.search(text) is not None
 
 
 def search(args):
+    pat = compile_query(args.query, getattr(args, "regex", False))
     st = {s.strip().lower() for s in args.status.split(",") if s.strip()}
     vf = venue_filter(args.venue)
     sf = venue_filter(args.source)
-    hits = [r for r in load(args.pool) if match(r, args.query)
+    hits = [r for r in load(args.pool) if match(r, pat)
             and (not vf or r.get("venue") in vf) and (not args.year or r["year"] == args.year)
             and (not sf or r.get("source") in sf)
-            and (not st or any(s in r["status"].lower() for s in st))]
-    hits.sort(key=lambda r: (r["tier"], r["rating"] or 0, r["year"]), reverse=True)
+            and (not st or status_matches(r["status"], st))]
+    hits.sort(key=lambda r: (r["tier"] if r["tier"] is not None else -1, r["rating"] or 0, r["year"]), reverse=True)
     for r in hits[:args.n]:
         rating = r['rating'] if r['rating'] is not None else '-'
         print(f"[{r['venue']}{r['year']} {r.get('source', '-')} {r['status']:<9} {rating:>4}] {r['title']}  {r['url']}")
@@ -334,16 +394,20 @@ def search(args):
 
 
 def stats(args):
+    pat = compile_query(args.query, getattr(args, "regex", False))
     g = defaultdict(list)
     for r in load(args.pool):
-        if match(r, args.query):
+        if match(r, pat):
             g[(r["venue"], r["year"])].append(r)
-    print("venue year  total  accepted  oral+spot  mean_rating(accepted)  mean_rating(rejected)")
+    print("venue year  total  accepted  oral+spot  rejected  withdrawn  unknown  mean_rating(accepted)  mean_rating(rejected)")
     for (v, y), rs in sorted(g.items()):
-        acc = [r for r in rs if r["tier"] > 0]; rej = [r for r in rs if r["tier"] == 0]
-        top = [r for r in rs if r["tier"] >= 2]
+        groups = defaultdict(list)
+        for r in rs:
+            groups[status_info(r.get("status"))[0]].append(r)
+        acc, rej = groups["accepted"], groups["rejected"]
+        top = [r for r in acc if status_info(r.get("status"))[1] & {"oral", "spotlight"}]
         mr = lambda xs: f"{statistics.mean([r['rating'] for r in xs if r['rating'] is not None]):.2f}" if any(r["rating"] is not None for r in xs) else "-"
-        print(f"{v:5s} {y}  {len(rs):5d}  {len(acc):8d}  {len(top):9d}  {mr(acc):>21}  {mr(rej):>21}")
+        print(f"{v:5s} {y}  {len(rs):5d}  {len(acc):8d}  {len(top):9d}  {len(rej):8d}  {len(groups['withdrawn']):9d}  {len(groups['unknown']):7d}  {mr(acc):>21}  {mr(rej):>21}")
 
 
 def list_venues(_args):
@@ -365,10 +429,10 @@ def main():
     p = sub.add_parser("fetch"); p.add_argument("--venues", default="core"); p.add_argument("--years", default="2023-2026")
     p.add_argument("--cache", type=Path, default=CACHE)
     p = sub.add_parser("build"); p.add_argument("--cache", type=Path, default=CACHE); p.add_argument("--output", type=Path, default=POOL)
-    p = sub.add_parser("search"); p.add_argument("query"); p.add_argument("--venue"); p.add_argument("--year", type=int)
+    p = sub.add_parser("search"); p.add_argument("query", help="literal keywords separated by |; use --regex for a regular expression"); p.add_argument("--regex", action="store_true"); p.add_argument("--venue"); p.add_argument("--year", type=int)
     p.add_argument("--status", default=""); p.add_argument("--source", default=""); p.add_argument("-n", type=int, default=30)
     p.add_argument("--pool", type=Path, default=POOL)
-    p = sub.add_parser("stats"); p.add_argument("query"); p.add_argument("--pool", type=Path, default=POOL)
+    p = sub.add_parser("stats"); p.add_argument("query", help="literal keywords separated by |; use --regex for a regular expression"); p.add_argument("--regex", action="store_true"); p.add_argument("--pool", type=Path, default=POOL)
     a = ap.parse_args()
     handlers = {"venues": list_venues, "sources": list_sources, "fetch": fetch, "build": build, "search": search, "stats": stats}
     handlers[a.cmd](a)

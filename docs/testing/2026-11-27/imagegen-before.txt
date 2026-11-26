@@ -1,0 +1,54 @@
+test_changed_prompt_keeps_previous_run_log (test_visual_batch.BatchTests.test_changed_prompt_keeps_previous_run_log) ... ok
+test_corrupted_cached_candidate_is_not_skipped (test_visual_batch.BatchTests.test_corrupted_cached_candidate_is_not_skipped) ... ok
+test_legacy_lock_reports_manual_recovery_and_stays_intact (test_visual_batch.BatchTests.test_legacy_lock_reports_manual_recovery_and_stays_intact) ... FAIL
+test_lock_records_owner_and_success_cleans_lock (test_visual_batch.BatchTests.test_lock_records_owner_and_success_cleans_lock) ... ERROR
+test_manual_recovery_commands_handle_spaces_and_allow_retry (test_visual_batch.BatchTests.test_manual_recovery_commands_handle_spaces_and_allow_retry) ... FAIL
+test_partial_and_cli_failure_never_stamp_success (test_visual_batch.BatchTests.test_partial_and_cli_failure_never_stamp_success) ... ok
+test_text_named_png_must_fail (test_visual_batch.BatchTests.test_text_named_png_must_fail) ... ok
+test_unknown_owner_is_not_automatically_reclaimed (test_visual_batch.BatchTests.test_unknown_owner_is_not_automatically_reclaimed) ... FAIL
+test_valid_images_skip_then_changed_reference_regenerates (test_visual_batch.BatchTests.test_valid_images_skip_then_changed_reference_regenerates) ... ok
+
+======================================================================
+ERROR: test_lock_records_owner_and_success_cleans_lock (test_visual_batch.BatchTests.test_lock_records_owner_and_success_cleans_lock)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Codex\2026-11-20\nin\work\bigauto-figure-update\tests\test_visual_batch.py", line 80, in test_lock_records_owner_and_success_cleans_lock
+    observed=(self.figure/'owner-observed.txt').read_text(encoding='utf-8')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\anaconda3.241215\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\anaconda3.241215\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\user\\AppData\\Local\\Temp\\tmpm3dwfdom\\figure space\\owner-observed.txt'
+
+======================================================================
+FAIL: test_legacy_lock_reports_manual_recovery_and_stays_intact (test_visual_batch.BatchTests.test_legacy_lock_reports_manual_recovery_and_stays_intact)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Codex\2026-11-20\nin\work\bigauto-figure-update\tests\test_visual_batch.py", line 89, in test_legacy_lock_reports_manual_recovery_and_stays_intact
+    self.assertIn('owner metadata unavailable',result.stderr)
+AssertionError: 'owner metadata unavailable' not found in 'C:/Users/user/AppData/Local/Temp/tmpqdt06_59/figure space: could not acquire figure lock (.imagegen-active)\n'
+
+======================================================================
+FAIL: test_manual_recovery_commands_handle_spaces_and_allow_retry (test_visual_batch.BatchTests.test_manual_recovery_commands_handle_spaces_and_allow_retry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Codex\2026-11-20\nin\work\bigauto-figure-update\tests\test_visual_batch.py", line 112, in test_manual_recovery_commands_handle_spaces_and_allow_retry
+    self.assertEqual(len(commands),2,result.stderr)
+AssertionError: 0 != 2 : C:/Users/user/AppData/Local/Temp/tmpv5t4ddq_/figure ' space: could not acquire figure lock (.imagegen-active)
+
+
+======================================================================
+FAIL: test_unknown_owner_is_not_automatically_reclaimed (test_visual_batch.BatchTests.test_unknown_owner_is_not_automatically_reclaimed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Codex\2026-11-20\nin\work\bigauto-figure-update\tests\test_visual_batch.py", line 100, in test_unknown_owner_is_not_automatically_reclaimed
+    self.assertIn('pid=999999999',result.stderr)
+AssertionError: 'pid=999999999' not found in 'C:/Users/user/AppData/Local/Temp/tmp9opdmtbe/figure space: could not acquire figure lock (.imagegen-active)\n'
+
+----------------------------------------------------------------------
+Ran 9 tests in 21.717s
+
+FAILED (failures=3, errors=1)

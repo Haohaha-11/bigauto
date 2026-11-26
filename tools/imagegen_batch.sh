@@ -97,10 +97,41 @@ run_figure() (
   fi
   lock=.imagegen-active
   if ! mkdir "$lock" 2>/dev/null; then
-    echo "$directory: could not acquire figure lock ($lock)" >&2
+    echo "$directory: could not acquire figure lock ($PWD/$lock)" >&2
+    if [[ -d $lock ]]; then
+      if [[ -r $lock/owner.txt ]]; then
+        echo 'Recorded owner (diagnostic only; do not infer inactivity from PID alone):' >&2
+        cat -- "$lock/owner.txt" >&2
+      else
+        echo 'owner metadata unavailable (legacy lock or interrupted acquisition).' >&2
+      fi
+      echo 'Check the recorded host, batch process and Codex child processes. No lock was removed.' >&2
+      echo 'Only after confirming no task is using this figure directory, recover in Bash with:' >&2
+      printf '  rm -f -- %q\n' "$PWD/$lock/owner.txt" >&2
+      printf '  rmdir -- %q\n' "$PWD/$lock" >&2
+      echo 'Then rerun the original command. Leave the lock intact if ownership is uncertain.' >&2
+    else
+      echo 'Lock directory could not be created; check the path and write permissions.' >&2
+    fi
     exit 1
   fi
-  trap 'rmdir -- "$lock"' EXIT
+  cleanup_lock() {
+    result=$?
+    if ! rm -f -- "$lock/owner.txt" || ! rmdir -- "$lock"; then
+      echo "$directory: could not clean owned lock; inspect $PWD/$lock before retrying." >&2
+      [[ $result -ne 0 ]] || result=1
+    fi
+    exit "$result"
+  }
+  trap cleanup_lock EXIT
+  # BASHPID identifies this per-figure subshell; it is diagnostic, not a lease.
+  owner_pid=${BASHPID:-$$}
+  owner_host=$(hostname 2>/dev/null || printf 'unknown')
+  owner_started=$(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || printf 'unknown')
+  if ! printf 'pid=%s\nhost=%s\nstarted_utc=%s\n' "$owner_pid" "$owner_host" "$owner_started" > "$lock/owner.txt"; then
+    echo "$directory: could not record lock owner." >&2
+    exit 1
+  fi
   # The same prompt with a changed reference must produce a fresh candidate set.
   reference_hashes=()
   for reference in "${references[@]}"; do

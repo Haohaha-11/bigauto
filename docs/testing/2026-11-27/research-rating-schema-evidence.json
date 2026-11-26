@@ -1,0 +1,110 @@
+{
+  "source": "https://raw.githubusercontent.com/papercopilot/paperlists/main/iclr/iclr2024.json",
+  "records": [
+    {
+      "id": "0074qaufB6",
+      "rating": "1;3;5",
+      "rating_avg": [
+        3.0,
+        1.632993161855452
+      ],
+      "confidence": "4;3;4",
+      "confidence_avg": [
+        3.6666666666666665,
+        0.4714045207910317
+      ]
+    },
+    {
+      "id": "014CgNPAGy",
+      "rating": "3;5;5;6",
+      "rating_avg": [
+        4.75,
+        1.0897247358851685
+      ],
+      "confidence": "4;5;4;3",
+      "confidence_avg": [
+        4.0,
+        0.7071067811865476
+      ]
+    },
+    {
+      "id": "01Yi8rzoNs",
+      "rating": "3;3;5;6",
+      "rating_avg": [
+        4.25,
+        1.299038105676658
+      ],
+      "confidence": "4;4;4;4",
+      "confidence_avg": [
+        4.0,
+        0.0
+      ]
+    },
+    {
+      "id": "01ep65umEr",
+      "rating": "5;5;5;6",
+      "rating_avg": [
+        5.25,
+        0.4330127018922193
+      ],
+      "confidence": "3;4;3;5",
+      "confidence_avg": [
+        3.75,
+        0.82915619758885
+      ]
+    },
+    {
+      "id": "02Ug9N8DCI",
+      "rating": "3;3;3;5",
+      "rating_avg": [
+        3.5,
+        0.8660254037844386
+      ],
+      "confidence": "4;4;4;5",
+      "confidence_avg": [
+        4.25,
+        0.4330127018922193
+      ]
+    },
+    {
+      "id": "02f3mUtqnM",
+      "rating": "3;6;6;8",
+      "rating_avg": [
+        5.75,
+        1.7853571071357126
+      ],
+      "confidence": "4;2;2;5",
+      "confidence_avg": [
+        3.25,
+        1.299038105676658
+      ]
+    },
+    {
+      "id": "030cjlZm4a",
+      "rating": "3;6;8",
+      "rating_avg": [
+        5.666666666666667,
+        2.0548046676563256
+      ],
+      "confidence": "4;4;4",
+      "confidence_avg": [
+        4.0,
+        0.0
+      ]
+    },
+    {
+      "id": "04ARmqba4z",
+      "rating": "3;3;5",
+      "rating_avg": [
+        3.6666666666666665,
+        0.9428090415820634
+      ],
+      "confidence": "4;4;4",
+      "confidence_avg": [
+        4.0,
+        0.0
+      ]
+    }
+  ],
+  "verification": "All 8 fetched records: rating_avg[0] equals reviewer-rating mean; rating_avg[1] equals population standard deviation."
+}

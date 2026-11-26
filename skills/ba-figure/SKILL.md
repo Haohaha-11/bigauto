@@ -33,11 +33,11 @@ description: "BigAuto 非数据图：用选定的参考图直接指导 Codex 生
    - 重建时保留通过复核的分面、证据标记和批注关系。视频帧等素材可以嵌入，文字和连线保持可编辑。
    - 结构简单的流程图也可以用 `aris:figure-spec`（JSON → SVG → PDF）直接出矢量。
    - 最终交付：`<name>.pdf`（入稿）、`<name>.pptx`（可编辑）、原始生图 PNG（留档）。
-4. **QA**：编译后 `python tools/fig_qa.py Writing/paper/main.pdf --out Writing/figures/_qa --check --expect-figures <正文图数>` 检查图内最小字号、图幅、裁切。全文图片使用同一栏宽时加 `--width-mm <实测栏宽>`。检查报告 `notes` 中需目视确认的图内文字，再通读 PDF 确认风格一致。
+4. **QA**：编译后 `python tools/fig_qa.py Writing/paper/main.pdf --out Writing/figures/_qa --check --expect-figures <正文图数>` 检查图内最小字号、图幅、裁切。全文图片使用同一栏宽时加 `--width-mm <实测栏宽>`。检查报告 `needs_review`：含位图或没有可提取文字时，程序不能证明字号达标，`--check` 返回 2（待复核）；实际尺寸/裁切/可提取字号不合格返回 1。对待复核项查看最终 PDF 与可编辑源件，在 `STYLE.md` 记录图名、核查依据和结论；无文字的图片也注明。人工复核完成才可过门，再通读 PDF 确认风格一致。
 
 ## 过门
 
 - FIGURE_PLAN.md 里每张图都对应 claim 或 finding；
 - 已用选定参考作为视觉输入，`STYLE.md` 记录借鉴点；成图并排复核时能看出这些设计如何帮助阅读；
 - 需要逐字或精确符号的标签与原文一致；事件次序、箭头和证据关系正确；
-- 有 PDF 和可编辑 PPTX；fig_qa 通过（正文图字号 ≥8pt、宽度等于栏宽）。
+- 有 PDF 和可编辑 PPTX；fig_qa 的 `fails` 为空，`needs_review` 逐项完成复核并记录依据（正文图字号 ≥8pt、宽度等于栏宽）。程序的自动检查不代替位图文字复核。

@@ -1,0 +1,113 @@
+{
+  "repo": "C:\\Users\\user\\Documents\\Codex\\2026-11-20\\nin\\work\\bigauto-figure-update",
+  "baseline": "fd0dbd583185c921ba23ce1f4dfd369ab76a32b6",
+  "evidence_kind": "local synthetic API and CLI execution; model names are fixture fields, no external model calls",
+  "F1": {
+    "changed_evidence_resume": {
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "未通过：证据已改变，需要重新评审：A.md\n"
+    },
+    "state_unchanged": true,
+    "after_explicit_new_review_accept_code": 0,
+    "after_explicit_new_review_resume": {
+      "returncode": 0,
+      "stdout": "{\n  \"phase\": \"main\",\n  \"status\": \"pending\",\n  \"artifact\": null,\n  \"verdict_id\": null,\n  \"reviewer\": null,\n  \"reviewer_family\": null,\n  \"review_independence\": null,\n  \"acceptance_status\": null,\n  \"executor_model\": \"codex\",\n  \"executor_family\": \"openai\",\n  \"updated\": \"2026-11-26T17:16:32Z\"\n}\n",
+      "stderr": ""
+    },
+    "file_identified": true,
+    "phase_explicit_in_error": false
+  },
+  "F2_empty_artifact": {
+    "accept": {
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "未通过：证据路径不能为空\n"
+    },
+    "phase_after": {
+      "phase": "pilot",
+      "status": "done",
+      "artifact": null,
+      "verdict_id": null,
+      "reviewer": null,
+      "reviewer_family": null,
+      "review_independence": null,
+      "acceptance_status": null,
+      "executor_model": "codex",
+      "executor_family": "openai",
+      "updated": "2026-11-26T17:16:33Z"
+    }
+  },
+  "F2_switch_artifact": {
+    "receipt_includes_both_A_and_B": true,
+    "phase_before": {
+      "phase": "pilot",
+      "status": "accepted",
+      "artifact": "A.md",
+      "verdict_id": "bigauto-evidence:review.json#8d9ed7567b77c708a80567e2286ba166621cc2a2d8b764c55d8f002a2652202b",
+      "reviewer": "gemini",
+      "reviewer_family": "google",
+      "review_independence": "cross-family",
+      "acceptance_status": "accepted",
+      "executor_model": "codex",
+      "executor_family": "openai",
+      "updated": "2026-11-26T17:16:33Z"
+    },
+    "phase_after_set_done_B": {
+      "phase": "pilot",
+      "status": "done",
+      "artifact": "B.md",
+      "verdict_id": "bigauto-evidence:review.json#8d9ed7567b77c708a80567e2286ba166621cc2a2d8b764c55d8f002a2652202b",
+      "reviewer": "gemini",
+      "reviewer_family": "google",
+      "review_independence": "cross-family",
+      "acceptance_status": "accepted",
+      "executor_model": "codex",
+      "executor_family": "openai",
+      "updated": "2026-11-26T17:16:33Z"
+    },
+    "resume": {
+      "returncode": 0,
+      "stdout": "{\n  \"phase\": \"pilot\",\n  \"status\": \"done\",\n  \"artifact\": \"B.md\",\n  \"verdict_id\": \"bigauto-evidence:review.json#8d9ed7567b77c708a80567e2286ba166621cc2a2d8b764c55d8f002a2652202b\",\n  \"reviewer\": \"gemini\",\n  \"reviewer_family\": \"google\",\n  \"review_independence\": \"cross-family\",\n  \"acceptance_status\": \"accepted\",\n  \"executor_model\": \"codex\",\n  \"executor_family\": \"openai\",\n  \"updated\": \"2026-11-26T17:16:33Z\"\n}\n",
+      "stderr": ""
+    },
+    "set_status_accepted_rejected": "set_status may only write ['done', 'failed', 'pending', 'running', 'skipped']; 'accepted' and 'provisional' require recorded review provenance.",
+    "normal_api_skips_changed_phase": false
+  },
+  "F8": {
+    "fcntl_is_none": true,
+    "test_kind": "forced two-writer interleaving outside documented single-writer contract",
+    "completed_mutation_calls": 2,
+    "retained_done_phases": 1,
+    "final_phases": [
+      {
+        "phase": "one",
+        "status": "pending",
+        "artifact": null,
+        "verdict_id": null,
+        "reviewer": null,
+        "reviewer_family": null,
+        "review_independence": null,
+        "acceptance_status": null,
+        "executor_model": "codex",
+        "executor_family": "openai",
+        "updated": "2026-11-26T17:16:34Z"
+      },
+      {
+        "phase": "two",
+        "status": "done",
+        "artifact": null,
+        "verdict_id": null,
+        "reviewer": null,
+        "reviewer_family": null,
+        "review_independence": null,
+        "acceptance_status": null,
+        "executor_model": "codex",
+        "executor_family": "openai",
+        "updated": "2026-11-26T17:16:34Z"
+      }
+    ],
+    "json_is_readable": true,
+    "adapter_only_lock_would_not_cover_direct_set_status": true
+  }
+}

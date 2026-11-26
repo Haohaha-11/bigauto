@@ -7,11 +7,18 @@ Used by ba-figure step 1: pick a few reference figures of the right pattern befo
   python tools/gallery.py fetch <id> [<id> ...] [--out DIR]     # download images (not committed; cached)
   python tools/gallery.py patterns                               # counts per visual pattern
 
+Queries use literal keyword alternatives separated by |. Add --regex for regular expressions.
+
 Patterns: teaser, architecture, conceptual, pipeline, framework, taxonomy.
 """
-import argparse, hashlib, json, re, sys, urllib.request
+import argparse, hashlib, json, sys, urllib.request
 from collections import Counter
 from pathlib import Path
+
+if __package__:
+    from .paper_pool import compile_query
+else:
+    from paper_pool import compile_query
 
 ROOT = Path(__file__).resolve().parent.parent
 FIGS = ROOT / "third_party" / "topconf-gallery" / "data" / "figures.json"
@@ -25,7 +32,7 @@ def figures():
 
 
 def search(a):
-    pat = re.compile(a.query, re.I)
+    pat = compile_query(a.query, getattr(a, "regex", False))
     hits = [f for f in figures() if pat.search(f["title"])
             and (not a.pattern or f["pattern"] == a.pattern)
             and (not a.venue or f["venue"] == a.venue) and f["year"] >= a.min_year]
@@ -62,7 +69,7 @@ def patterns(_):
 
 def main():
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd", required=True)
-    p = sub.add_parser("search"); p.add_argument("query"); p.add_argument("--pattern"); p.add_argument("--venue")
+    p = sub.add_parser("search"); p.add_argument("query", help="literal keywords separated by |; use --regex for a regular expression"); p.add_argument("--regex", action="store_true"); p.add_argument("--pattern"); p.add_argument("--venue")
     p.add_argument("--min-year", type=int, default=2023); p.add_argument("-n", type=int, default=12)
     p = sub.add_parser("fetch"); p.add_argument("ids", nargs="+"); p.add_argument("--out")
     sub.add_parser("patterns")

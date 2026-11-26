@@ -1,0 +1,34 @@
+{
+  "provider": "DSH desktop / bailian",
+  "requested_model": "kimi-k3",
+  "phase": "initial",
+  "input_sha256": "7a07d09527f3dfd927ae1b946304e4ad8f1a753f4c5c5dd239820eb0ed61b6a6",
+  "started_at": "2026-11-26T17:04:11.775941+00:00",
+  "status": "incomplete",
+  "finish_reason": "length",
+  "usage": {
+    "completion_tokens": 14002,
+    "prompt_tokens": 54433,
+    "total_tokens": 68435,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 14002,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 0,
+      "text_tokens": 54433
+    }
+  },
+  "content": "",
+  "reported_models": [
+    "kimi-k3"
+  ],
+  "request_ids": [
+    "chatcmpl-1f943215-65f4-9be1-bee5-a52596e4441e"
+  ],
+  "reasoning_char_count": 53127,
+  "elapsed_seconds": 374.53
+}

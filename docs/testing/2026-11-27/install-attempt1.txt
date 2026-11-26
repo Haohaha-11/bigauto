@@ -1,0 +1,52 @@
+test_aris_conflict_rejected_before_bigauto_links_or_root_write (test_install.InstallContractTests.test_aris_conflict_rejected_before_bigauto_links_or_root_write) ... FAIL
+test_conflicting_skill_does_not_report_success_or_change_root (test_install.InstallContractTests.test_conflicting_skill_does_not_report_success_or_change_root) ... ok
+test_dry_run_new_target_has_no_side_effects (test_install.InstallContractTests.test_dry_run_new_target_has_no_side_effects) ... ok
+test_dry_run_reports_conflict_without_writes (test_install.InstallContractTests.test_dry_run_reports_conflict_without_writes) ... ok
+test_foreign_skill_symlink_is_preserved (test_install.InstallContractTests.test_foreign_skill_symlink_is_preserved) ... ok
+test_help_has_no_side_effects (test_install.InstallContractTests.test_help_has_no_side_effects) ... ok
+test_incomplete_profile_rejected_before_mkdir (test_install.InstallContractTests.test_incomplete_profile_rejected_before_mkdir) ... ok
+test_init_and_repeat_preserve_project_work (test_install.InstallContractTests.test_init_and_repeat_preserve_project_work) ... FAIL
+test_missing_profile_argument_explains_error (test_install.InstallContractTests.test_missing_profile_argument_explains_error) ... ok
+test_missing_profile_rejected_before_mkdir (test_install.InstallContractTests.test_missing_profile_rejected_before_mkdir) ... ok
+test_two_project_paths_rejected_without_writes (test_install.InstallContractTests.test_two_project_paths_rejected_without_writes) ... ok
+test_unknown_option_rejected_without_writes (test_install.InstallContractTests.test_unknown_option_rejected_without_writes) ... ok
+test_upstream_link_conflict_rejected_before_any_project_write (test_install.InstallContractTests.test_upstream_link_conflict_rejected_before_any_project_write) ... ok
+
+======================================================================
+FAIL: test_aris_conflict_rejected_before_bigauto_links_or_root_write (test_install.InstallContractTests.test_aris_conflict_rejected_before_bigauto_links_or_root_write)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Codex\2026-11-20\nin\work\bigauto-figure-update\tests\test_install.py", line 107, in test_aris_conflict_rejected_before_bigauto_links_or_root_write
+    self.assertIn('research-wiki', result.stdout + result.stderr)
+AssertionError: 'research-wiki' not found in '��װȡ����ARIS Ԥ��δͨ������δд����Ŀ����� root ָ�롣\n'
+
+======================================================================
+FAIL: test_init_and_repeat_preserve_project_work (test_install.InstallContractTests.test_init_and_repeat_preserve_project_work)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Codex\2026-11-20\nin\work\bigauto-figure-update\tests\test_install.py", line 141, in test_init_and_repeat_preserve_project_work
+    self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+AssertionError: 2 != 0 : (preflight) ARIS checks a new project at /c/Users/user/Documents/Codex/2026-11-20/nin/work/reports/install-scratch/case-wb0u6i3k/project with spaces using an empty temporary directory
+== BigAuto skills
+link ba-converge
+link ba-deepread
+link ba-figure
+link ba-findings
+link ba-format
+link ba-main-exp
+link ba-pilot
+link ba-plot
+link ba-robust
+link ba-support-exp
+link ba-survey
+link ba-table
+link ba-topic
+link ba-writing
+link bigauto
+C:\Users\user\Documents\Codex\2026-11-20\nin\work\bigauto-figure-update\tools\install.sh: line 138: syntax error near unexpected token `('
+
+
+----------------------------------------------------------------------
+Ran 13 tests in 85.190s
+
+FAILED (failures=2)

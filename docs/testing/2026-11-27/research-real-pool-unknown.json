@@ -1,0 +1,80 @@
+[
+  {
+    "venue": "emnlp",
+    "status": "Main",
+    "source": "paperlists",
+    "count": 1234
+  },
+  {
+    "venue": "iclr",
+    "status": "Top-25%",
+    "source": "paperlists",
+    "count": 280
+  },
+  {
+    "venue": "naacl",
+    "status": "Industry",
+    "source": "paperlists",
+    "count": 122
+  },
+  {
+    "venue": "emnlp",
+    "status": "Industry",
+    "source": "paperlists",
+    "count": 119
+  },
+  {
+    "venue": "iclr",
+    "status": "Top-5%",
+    "source": "paperlists",
+    "count": 91
+  },
+  {
+    "venue": "acl",
+    "status": "Industry",
+    "source": "paperlists",
+    "count": 76
+  },
+  {
+    "venue": "naacl",
+    "status": "System Demonstrations",
+    "source": "paperlists",
+    "count": 65
+  },
+  {
+    "venue": "emnlp",
+    "status": "System Demonstrations",
+    "source": "paperlists",
+    "count": 50
+  },
+  {
+    "venue": "nips",
+    "status": "Journal",
+    "source": "paperlists",
+    "count": 43
+  },
+  {
+    "venue": "acl",
+    "status": "System Demonstrations",
+    "source": "paperlists",
+    "count": 38
+  },
+  {
+    "venue": "iccv",
+    "status": "",
+    "source": "paperlists",
+    "count": 32
+  },
+  {
+    "venue": "cvpr",
+    "status": "Award Candidate",
+    "source": "paperlists",
+    "count": 15
+  },
+  {
+    "venue": "cvpr",
+    "status": "",
+    "source": "paperlists",
+    "count": 1
+  }
+]

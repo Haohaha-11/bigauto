@@ -1,0 +1,14 @@
+test_changed_prompt_keeps_previous_run_log (test_visual_batch.BatchTests.test_changed_prompt_keeps_previous_run_log) ... ok
+test_corrupted_cached_candidate_is_not_skipped (test_visual_batch.BatchTests.test_corrupted_cached_candidate_is_not_skipped) ... ok
+test_legacy_lock_reports_manual_recovery_and_stays_intact (test_visual_batch.BatchTests.test_legacy_lock_reports_manual_recovery_and_stays_intact) ... ok
+test_lock_records_owner_and_success_cleans_lock (test_visual_batch.BatchTests.test_lock_records_owner_and_success_cleans_lock) ... ok
+test_manual_recovery_commands_handle_spaces_and_allow_retry (test_visual_batch.BatchTests.test_manual_recovery_commands_handle_spaces_and_allow_retry) ... ok
+test_partial_and_cli_failure_never_stamp_success (test_visual_batch.BatchTests.test_partial_and_cli_failure_never_stamp_success) ... ok
+test_text_named_png_must_fail (test_visual_batch.BatchTests.test_text_named_png_must_fail) ... ok
+test_unknown_owner_is_not_automatically_reclaimed (test_visual_batch.BatchTests.test_unknown_owner_is_not_automatically_reclaimed) ... ok
+test_valid_images_skip_then_changed_reference_regenerates (test_visual_batch.BatchTests.test_valid_images_skip_then_changed_reference_regenerates) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 26.352s
+
+OK

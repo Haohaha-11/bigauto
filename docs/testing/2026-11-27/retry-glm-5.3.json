@@ -1,0 +1,33 @@
+{
+  "provider": "DSH desktop / bailian",
+  "requested_model": "glm-5.3",
+  "phase": "retry",
+  "input_sha256": "7a07d09527f3dfd927ae1b946304e4ad8f1a753f4c5c5dd239820eb0ed61b6a6",
+  "started_at": "2026-11-26T17:07:42.916590+00:00",
+  "status": "incomplete",
+  "finish_reason": "length",
+  "usage": {
+    "completion_tokens": 32768,
+    "prompt_tokens": 55660,
+    "total_tokens": 88428,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 32766,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 55552
+    }
+  },
+  "content": "#",
+  "reported_models": [
+    "glm-5.3"
+  ],
+  "request_ids": [
+    "chatcmpl-e77acec6-6f0f-986b-8861-e234ac5e0201"
+  ],
+  "reasoning_char_count": 123919,
+  "elapsed_seconds": 458.25
+}

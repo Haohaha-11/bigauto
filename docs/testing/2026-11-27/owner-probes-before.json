@@ -1,0 +1,10 @@
+[
+  {
+    "id": "owner-wide-figure",
+    "input": "600pt page; 580pt embedded image at x=10..590",
+    "expected": "image detected and margin risk reported",
+    "actual_exit": 0,
+    "detected_figures": 0,
+    "fails": []
+  }
+]

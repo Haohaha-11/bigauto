@@ -1,0 +1,207 @@
+{
+  "commit": "fd0dbd583185c921ba23ce1f4dfd369ab76a32b6",
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "9265201e30cfea2255629e50b707918e2c97f2a7819e252c6b01973239d4c5f2"
+    },
+    {
+      "path": "docs/problems.md",
+      "sha256": "c5f110633cdd2f0030e3c98080b81660074b9af0ea2ff93555db4d981e2c792a"
+    },
+    {
+      "path": "skills/ba-converge/SKILL.md",
+      "sha256": "cf9348a8f946921e48d9c4a6a72581ab284e1702790b27973c4e3b0701bc1547"
+    },
+    {
+      "path": "skills/ba-deepread/SKILL.md",
+      "sha256": "1775f56f94b2d142b103fba4291bcb8340c94998ea4819abf214b6054b583cd0"
+    },
+    {
+      "path": "skills/ba-figure/references/cross-project-example.md",
+      "sha256": "3f54ebe783eadbf312b55a1a3deca0dca550e468e75ff3c2bf836670cc4564e9"
+    },
+    {
+      "path": "skills/ba-figure/SKILL.md",
+      "sha256": "580d835902265831262fe34c9af02c585a896df36fcc8cec614b5a27d1892d1c"
+    },
+    {
+      "path": "skills/ba-findings/SKILL.md",
+      "sha256": "3fe2a25b16a91250ab5b866e89cdc8a6764d6440361aad06cc369bd4300fbd6b"
+    },
+    {
+      "path": "skills/ba-format/SKILL.md",
+      "sha256": "eafeac5ccef30ef6c42fddc5ea5b6d337eb95668e1f3bd2538b9a9b2cba15d22"
+    },
+    {
+      "path": "skills/ba-main-exp/SKILL.md",
+      "sha256": "166a92940a0b1fd1d43e565b54a5fa3e5fec0d9171d1139f5431d1525a58c507"
+    },
+    {
+      "path": "skills/ba-pilot/SKILL.md",
+      "sha256": "b2c9d0c7c918a2591dbf1e3b9431b074d3c356f001e3f2af2bb8e2dd1b627e63"
+    },
+    {
+      "path": "skills/ba-plot/SKILL.md",
+      "sha256": "5b88812a679a3417a2ff90a837162663f2682e4f7e42a47c4c5dd42350d15186"
+    },
+    {
+      "path": "skills/ba-robust/references/experiment-review.md",
+      "sha256": "122deb48f1299e497200d89530390810dc31f070a8d2ee373ec71dceb1d32a94"
+    },
+    {
+      "path": "skills/ba-robust/SKILL.md",
+      "sha256": "47b82ff35747d97c5789b42f7dce2c0dfab1e5ce5ace6f48810afb4215651deb"
+    },
+    {
+      "path": "skills/ba-support-exp/SKILL.md",
+      "sha256": "e82153d7b5a50b5e719fc021214fc5ac1e117b97e00dad4a12b2d246e703a715"
+    },
+    {
+      "path": "skills/ba-survey/SKILL.md",
+      "sha256": "6a69f6f4f84b44ae5971900c465e7e3955c5813e5aaff1c085a2a19065160f23"
+    },
+    {
+      "path": "skills/ba-table/SKILL.md",
+      "sha256": "200d14ff4b15f630ac4e900dd949a2b07abea9091a2af05f3632ad6fd4db1d94"
+    },
+    {
+      "path": "skills/ba-topic/SKILL.md",
+      "sha256": "1d04730f043b204769eadec848d0844518dcb15ccdbec9689656e226f40908a4"
+    },
+    {
+      "path": "skills/ba-writing/SKILL.md",
+      "sha256": "1c80ebe49f1f9c91cf8e5cf6c6f530cf084bc163261aa648b6b7a80b989e60d7"
+    },
+    {
+      "path": "skills/bigauto/references/project-layout.md",
+      "sha256": "36ba8e92b53bb8e874717e06b393c6baa6cc03154aa6ba8a3c8f6280681e5b97"
+    },
+    {
+      "path": "skills/bigauto/references/rollback.md",
+      "sha256": "46fff7c36f766ffbc392d9293d7daf3a7d3f8964c781e401c97b9e26b1637d7c"
+    },
+    {
+      "path": "skills/bigauto/references/stage-map.md",
+      "sha256": "a04cd1d77bf12be4f11886d8fba36beb24f49965e59cd6529e86cc96ddef32b1"
+    },
+    {
+      "path": "skills/bigauto/SKILL.md",
+      "sha256": "b3457da90608082833151cbeff0932fd95649887d909849ca3ada2fd55a2ce46"
+    },
+    {
+      "path": "templates/project/Experiment/FINDINGS.md",
+      "sha256": "cb301c0dacc8d96c1057e97e2412ce37d5d2dee95f401f3352f3ce77b6514f72"
+    },
+    {
+      "path": "templates/project/Experiment/main/EXP_CARD.md",
+      "sha256": "8346ebd13547c34e331d742d94b6f32e1bb19488fed96427d69c9316fae4999a"
+    },
+    {
+      "path": "templates/project/Experiment/pilot/PILOT.md",
+      "sha256": "52ce235ae6928ac1487d79f6a4216ced42caf3e975067977750c7b2a5daaf585"
+    },
+    {
+      "path": "templates/project/Experiment/support/REBUTTAL_MATRIX.md",
+      "sha256": "cb7eeb94ebeefe87ffdae3a1058d17eee32b93dd8d615976e4e873f463742051"
+    },
+    {
+      "path": "templates/project/Research/convergence.md",
+      "sha256": "b503b728724ce7acd3458bf276b21c96b9a8b199e5963ab8893fd119152c2e37"
+    },
+    {
+      "path": "templates/project/Research/deepread.md",
+      "sha256": "13739f8d6659efddd66dc0b9ac8bd7a3ac1992ecf6c7514c19b60e5a72f30fea"
+    },
+    {
+      "path": "templates/project/Research/proposal.md",
+      "sha256": "072ddfe60c89127e3eddf9a6ef2a8cd8ef144276b390fed1f4c45346904bfcba"
+    },
+    {
+      "path": "templates/project/Research/topic-board.md",
+      "sha256": "a2d51bd53bdc045444c88236156e39743bc31d2e03e32b362610fd2b974002bd"
+    },
+    {
+      "path": "templates/project/Writing/FIGURE_PLAN.md",
+      "sha256": "c095d3006da920761dee717c7727861714206526bb51a60ac4e38f89d28d6698"
+    },
+    {
+      "path": "templates/project/Writing/STORYLINE.md",
+      "sha256": "cd3d7f3bfc39eb2f1d3f78bc07c620bb33f82434a292b01165bc58a5dada33ef"
+    },
+    {
+      "path": "templates/project/bigauto.yaml",
+      "sha256": "b430d46370334de80afad51d23e0cf9b2881e33da2f3b46f0fdf868929929d9a"
+    },
+    {
+      "path": "tools/experiment_review.py",
+      "sha256": "f0735e3dc100e9ac56980b6d1a30b5ce7900bdf8ea8bd33579d911288beadeff"
+    },
+    {
+      "path": "tools/paper_pool.py",
+      "sha256": "a345f878d05ead2ecc32b217eef2e015f748531b6c6bb126a412472cb841fdd6"
+    },
+    {
+      "path": "tools/install.sh",
+      "sha256": "627cf28ee0610b4acdbd410e8a69b11a125518b2a1634a0674687dcdd0806cb5"
+    },
+    {
+      "path": "tools/imagegen_batch.sh",
+      "sha256": "361372dbcfff98682f161e94da72791d304713a961587b33d8897892b0e7173a"
+    },
+    {
+      "path": "tools/fig_qa.py",
+      "sha256": "5f592debe6eac7fd6dff1505fff3fc6b78a469212ab357b99835036f75fe1b9b"
+    },
+    {
+      "path": "tools/gallery.py",
+      "sha256": "4b48537b12219103b84af14cb47a25c55aa831a46993611f6fc16d27982af19d"
+    },
+    {
+      "path": "tools/prose_scan.py",
+      "sha256": "9c20f92c05bcad35e57bf64b646db04f003a2e7d00a84b0bde1eec495403b718"
+    },
+    {
+      "path": "tools/crop.py",
+      "sha256": "caa94ae1863874620e9c1e2e2c70d4a82987d602cb313aa0f02e396205b6a294"
+    },
+    {
+      "path": "tools/check_refs.py",
+      "sha256": "c83534eb27b1885e339e4b3574c3bf32756dc74399f82b237a0da3b2b6b25432"
+    },
+    {
+      "path": "tests/test_experiment_review.py",
+      "sha256": "5f67cfce390df255c4a0a87c48ecb0e75c6e8674141a9acd32e6843b61b3e8fe"
+    },
+    {
+      "path": "tests/test_install.py",
+      "sha256": "884fd46503bb99af983ed61b4385146870598da2d01e4ee2973e4f885afd59ad"
+    },
+    {
+      "path": "tests/test_paper_pool.py",
+      "sha256": "0856f9f8cfbbfdefbf1e691336b2e207acad87943592a7e649171a668f4a7b86"
+    },
+    {
+      "path": "tests/test_research_pool.py",
+      "sha256": "143b19f00013f78e3749484c30297a6bb0c910adbca9d323c03c07166605fe00"
+    },
+    {
+      "path": "tests/test_visual_batch.py",
+      "sha256": "4b9f9802cd89b35bd99266aef010e04cf28e9059839063c57448120a2891221b"
+    },
+    {
+      "path": "tests/test_visual_regressions.py",
+      "sha256": "0ca6e11a25bbd9d8ee4bb9a5d278b3a319ff84f862748e82015b4b897b2c3850"
+    },
+    {
+      "path": "third_party/aris/tools/run_state.py",
+      "sha256": "5fc466462e2d4c26c6de078dcb04100bafa3a9c56df9a0dc4e38f316a33df5b5"
+    },
+    {
+      "path": "third_party/aris/skills/shared-references/reviewer-independence.md",
+      "sha256": "fbbfcb6e7ff53010b596e8e01ce456d1906734f5bd198745f76ccd62787af3e3"
+    }
+  ],
+  "input_sha256": "7a07d09527f3dfd927ae1b946304e4ad8f1a753f4c5c5dd239820eb0ed61b6a6",
+  "chars": 159777
+}

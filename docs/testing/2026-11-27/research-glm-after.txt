@@ -1,0 +1,40 @@
+test_fetch_replaces_invalid_cache_then_reuses_valid_small_cache (test_paper_pool.PaperPoolBuildTests.test_fetch_replaces_invalid_cache_then_reuses_valid_small_cache) ... ok
+test_malformed_cache_does_not_replace_existing_snapshot (test_paper_pool.PaperPoolBuildTests.test_malformed_cache_does_not_replace_existing_snapshot) ... ok
+test_multi_year_gallery_uses_cache_for_only_the_available_year (test_paper_pool.PaperPoolBuildTests.test_multi_year_gallery_uses_cache_for_only_the_available_year) ... ok
+test_cache_build_search_keeps_papers_with_missing_scores (test_research_pool.ResearchPoolRegressionTests.test_cache_build_search_keeps_papers_with_missing_scores) ... -- 3 matches
+ok
+test_rating_variants_and_missing_values (test_research_pool.ResearchPoolRegressionTests.test_rating_variants_and_missing_values) ... ok
+test_years_validate_before_fetching (test_research_pool.ResearchPoolRegressionTests.test_years_validate_before_fetching) ... ok
+test_gallery_uses_literal_queries_and_keeps_alternatives (test_research_pool.ResearchQueryRegressionTests.test_gallery_uses_literal_queries_and_keeps_alternatives) ... -- 1 matches
+-- 1 matches
+-- 2 matches
+ok
+test_literals_alternatives_and_explicit_regex (test_research_pool.ResearchQueryRegressionTests.test_literals_alternatives_and_explicit_regex) ... ok
+test_missing_pool_cli_gives_recovery_without_traceback (test_research_pool.ResearchQueryRegressionTests.test_missing_pool_cli_gives_recovery_without_traceback) ... ok
+test_upstream_mean_std_pair_is_not_averaged (test_research_pool.ResearchQueryRegressionTests.test_upstream_mean_std_pair_is_not_averaged) ... ok
+test_build_cannot_promote_unknown_rejected_or_withdrawn_via_award (test_research_pool.ResearchStatusRegressionTests.test_build_cannot_promote_unknown_rejected_or_withdrawn_via_award) ... ok
+test_decisions_distinguish_unknown_rejection_and_withdrawal (test_research_pool.ResearchStatusRegressionTests.test_decisions_distinguish_unknown_rejection_and_withdrawal) ... ok
+test_legacy_pool_filters_and_sorts_by_current_decisions (test_research_pool.ResearchStatusRegressionTests.test_legacy_pool_filters_and_sorts_by_current_decisions) ... -- 1 matches
+-- 1 matches
+-- 3 matches
+-- 1 matches
+-- 1 matches
+-- 4 matches
+-- 9 matches
+ok
+test_legacy_pool_stats_keep_unknown_and_withdrawn_out_of_decision_means (test_research_pool.ResearchStatusRegressionTests.test_legacy_pool_stats_keep_unknown_and_withdrawn_out_of_decision_means) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.680s
+
+OK
+fetched acl2024.json 0.0MB via gh
+cached acl2024.json
+  fallback acl2024: gallery pool (accepted titles only)
+  fallback acl2025: gallery pool (accepted titles only)
+wrote 4 records → C:\Users\user\AppData\Local\Temp\tmp0f_4jqgk\papers.jsonl.gz (0.0MB)
+  fallback acl2024: gallery pool (accepted titles only)
+  fallback acl2025: gallery pool (accepted titles only)
+wrote 4 records → C:\Users\user\AppData\Local\Temp\tmp0f_4jqgk\papers.jsonl.gz (0.0MB)
+wrote 3 records → C:\Users\user\AppData\Local\Temp\tmpodnkzj0f\pool.jsonl.gz (0.0MB)
+wrote 5 records → C:\Users\user\AppData\Local\Temp\tmp102_aei6\built.jsonl.gz (0.0MB)

@@ -11,11 +11,13 @@ from PIL import Image
 PT_TO_MM = 25.4 / 72
 
 
-def sizeable(rect, page):
-    return (
-        60 < rect.width < page.rect.width * 0.95
-        and 24 < rect.height < page.rect.height * 0.95
-    )
+def sizeable(rect, page, *, embedded=False):
+    if rect.width <= 60 or rect.height <= 24:
+        return False
+    # Explicit embedded images/forms remain measurable even when near-full-page.
+    # The upper bound is only a heuristic for unstructured drawing clusters.
+    return embedded or (rect.width < page.rect.width * 0.95
+                        and rect.height < page.rect.height * 0.95)
 
 
 def vector_form_boxes(page):
@@ -28,7 +30,7 @@ def vector_form_boxes(page):
     for _, _, invoker, bounds in xobjects:
         if invoker == 0:
             rect = pymupdf.Rect(bounds) * page.transformation_matrix
-            if sizeable(rect, page) and not any(rect in outer for outer in boxes):
+            if sizeable(rect, page, embedded=True) and not any(rect in outer for outer in boxes):
                 boxes.append(rect)
     drawings = page.get_drawings(extended=True)
     for group, clip in zip(drawings, drawings[1:]):
@@ -39,7 +41,7 @@ def vector_form_boxes(page):
         rect = pymupdf.Rect(group["rect"])
         # A figure imported as a Form XObject has a group and clipping path
         # at the embedded size. Internal drawing clips omit the outer padding.
-        if rect != clip["scissor"] or not sizeable(rect, page):
+        if rect != clip["scissor"] or not sizeable(rect, page, embedded=True):
             continue
         if any(rect in outer for outer in boxes):
             continue
@@ -52,7 +54,7 @@ def page_figure_boxes(page):
     boxes = [("vector", "form", rect) for rect in forms]
     for image in page.get_image_info():
         rect = pymupdf.Rect(image["bbox"])
-        if sizeable(rect, page) and not any(rect in form for form in forms):
+        if sizeable(rect, page, embedded=True) and not any(rect in form for form in forms):
             boxes.append(("image", "image", rect))
     if not boxes:
         # Direct page drawings have no embedded canvas from which to measure
@@ -94,11 +96,15 @@ def main():
     parser.add_argument("--min-pt", type=float, default=8)
     parser.add_argument("--width-mm", type=float, help="expected embedded width for all figures")
     parser.add_argument("--expect-figures", type=int)
-    parser.add_argument("--check", action="store_true", help="exit nonzero when the report lists failures")
+    parser.add_argument("--margin-pt", type=float, default=20,
+                        help="minimum distance from the page edge; outside-page clipping always fails")
+    parser.add_argument("--check", action="store_true", help="exit 1 for failures, 2 for typography needing manual review, otherwise 0")
     args = parser.parse_args()
     for option, value in (("--min-pt", args.min_pt), ("--width-mm", args.width_mm)):
         if value is not None and (not math.isfinite(value) or value <= 0):
             parser.error(f"{option} must be finite and greater than zero")
+    if not math.isfinite(args.margin_pt) or args.margin_pt < 0:
+        parser.error("--margin-pt must be finite and nonnegative")
     if args.expect_figures is not None and args.expect_figures < 0:
         parser.error("--expect-figures cannot be negative")
 
@@ -109,27 +115,37 @@ def main():
         report = {
             "pdf": str(args.pdf), "pages": len(document),
             "page_size_mm": [round(value * PT_TO_MM, 1) for value in (document[0].rect.width, document[0].rect.height)],
-            "figures": [], "fails": [], "notes": [],
+            "margin_pt": args.margin_pt,
+            "figures": [], "fails": [], "notes": [], "needs_review": [],
         }
         for number, page in enumerate(document, start=1):
             pixmap = page.get_pixmap(dpi=60)
             thumbs.append(Image.frombytes("RGB", (pixmap.width, pixmap.height), pixmap.samples))
+            raster_boxes = [pymupdf.Rect(item["bbox"]) for item in page.get_image_info()]
             for kind, source, rect in page_figure_boxes(page):
                 minimum, spans = min_font_in(page, rect)
                 width_mm = rect.width * PT_TO_MM
+                # Extractable labels do not certify text inside a bitmap in the same figure.
+                has_raster = any(rect.intersects(box) for box in raster_boxes)
                 report["figures"].append({
                     "page": number, "kind": kind, "source": source,
                     "width_mm": round(width_mm, 1), "height_mm": round(rect.height * PT_TO_MM, 1),
                     "min_font_pt": minimum, "n_text_spans": spans,
+                    "has_raster": has_raster,
                 })
                 location = f"p{number} {kind}"
-                if minimum is None:
-                    report["notes"].append(f"{location}: no extractable text; visually verify typography")
-                elif minimum < args.min_pt:
+                if minimum is None or has_raster:
+                    reason = "contains raster content" if has_raster else "no extractable text"
+                    message = f"{location}: {reason}; typography requires manual review"
+                    report["notes"].append(message)
+                    report["needs_review"].append(message)
+                if minimum is not None and minimum < args.min_pt:
                     report["fails"].append(f"{location}: min font {minimum:g}pt < {args.min_pt:g}pt")
-                if (rect.x0 < page.rect.x0 + 20 or rect.x1 > page.rect.x1 - 20
-                        or rect.y0 < page.rect.y0 + 20 or rect.y1 > page.rect.y1 - 20):
-                    report["fails"].append(f"{location}: figure touches page margin (possible clipping)")
+                if not page.rect.contains(rect):
+                    report["fails"].append(f"{location}: figure extends outside page bounds (clipping)")
+                elif (rect.x0 < page.rect.x0 + args.margin_pt or rect.x1 > page.rect.x1 - args.margin_pt
+                        or rect.y0 < page.rect.y0 + args.margin_pt or rect.y1 > page.rect.y1 - args.margin_pt):
+                    report["fails"].append(f"{location}: figure is within {args.margin_pt:g}pt of page edge")
                 if args.width_mm is not None:
                     if source == "drawing cluster":
                         report["fails"].append(f"{location}: cannot measure exact width of a drawing cluster")
@@ -138,11 +154,12 @@ def main():
     if args.expect_figures is not None and len(report["figures"]) != args.expect_figures:
         report["fails"].append(f"found {len(report['figures'])} figures, expected {args.expect_figures}")
 
+    report["status"] = "failed" if report["fails"] else ("needs_review" if report["needs_review"] else "passed")
     write_contact_sheets(thumbs, out)
     result = json.dumps(report, indent=2, ensure_ascii=False)
     (out / "qa.json").write_text(result + "\n", encoding="utf-8")
     print(result)
-    return int(args.check and bool(report["fails"]))
+    return (1 if report["fails"] else 2 if report["needs_review"] else 0) if args.check else 0
 
 
 if __name__ == "__main__":

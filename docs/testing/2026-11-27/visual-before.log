@@ -1,0 +1,110 @@
+test_contact_sheets_include_late_pages (test_visual_regressions.VisualRegressionTests.test_contact_sheets_include_late_pages) ... ok
+test_crop_rejects_invalid_print_width (test_visual_regressions.VisualRegressionTests.test_crop_rejects_invalid_print_width) ... ok
+test_crop_transparency_and_blank_failure (test_visual_regressions.VisualRegressionTests.test_crop_transparency_and_blank_failure) ... ok
+test_fig_qa_four_images_cannot_satisfy_expect_six (test_visual_regressions.VisualRegressionTests.test_fig_qa_four_images_cannot_satisfy_expect_six) ... ok
+test_fig_qa_margin_is_configurable_without_ignoring_image (test_visual_regressions.VisualRegressionTests.test_fig_qa_margin_is_configurable_without_ignoring_image) ... FAIL
+test_fig_qa_missing_figure_fails (test_visual_regressions.VisualRegressionTests.test_fig_qa_missing_figure_fails) ... ok
+test_fig_qa_rejects_bottom_clipping (test_visual_regressions.VisualRegressionTests.test_fig_qa_rejects_bottom_clipping) ... ok
+test_fig_qa_rejects_invalid_margin (test_visual_regressions.VisualRegressionTests.test_fig_qa_rejects_invalid_margin) ... ok
+test_fig_qa_rejects_top_clipping (test_visual_regressions.VisualRegressionTests.test_fig_qa_rejects_top_clipping) ... ok
+test_fig_qa_reports_two_images_and_unknown_font (test_visual_regressions.VisualRegressionTests.test_fig_qa_reports_two_images_and_unknown_font) ... ok
+test_fig_qa_wide_image_is_detected_and_default_margin_fails (test_visual_regressions.VisualRegressionTests.test_fig_qa_wide_image_is_detected_and_default_margin_fails) ... FAIL
+test_fig_qa_wide_vector_is_detected (test_visual_regressions.VisualRegressionTests.test_fig_qa_wide_vector_is_detected) ... FAIL
+test_fig_qa_zero_margin_still_rejects_real_clipping (test_visual_regressions.VisualRegressionTests.test_fig_qa_zero_margin_still_rejects_real_clipping) ... FAIL
+test_gallery_same_basename_keeps_distinct_sources (test_visual_regressions.VisualRegressionTests.test_gallery_same_basename_keeps_distinct_sources) ... ok
+test_gallery_unknown_id_fails (test_visual_regressions.VisualRegressionTests.test_gallery_unknown_id_fails) ... ok
+test_prose_cycle_fails_cleanly (test_visual_regressions.VisualRegressionTests.test_prose_cycle_fails_cleanly) ... ok
+test_prose_ignores_optional_citation_and_figure_paths (test_visual_regressions.VisualRegressionTests.test_prose_ignores_optional_citation_and_figure_paths) ... ok
+test_prose_nested_include_and_real_word (test_visual_regressions.VisualRegressionTests.test_prose_nested_include_and_real_word) ... ok
+test_prose_potential_disclaimer_remains_visible_for_review (test_visual_regressions.VisualRegressionTests.test_prose_potential_disclaimer_remains_visible_for_review) ... FAIL
+test_prose_real_negative_results_are_review_candidates_not_failures (test_visual_regressions.VisualRegressionTests.test_prose_real_negative_results_are_review_candidates_not_failures) ... FAIL
+test_prose_still_checks_visible_link_text (test_visual_regressions.VisualRegressionTests.test_prose_still_checks_visible_link_text) ... ok
+test_vector_figure_tiny_font_fails (test_visual_regressions.VisualRegressionTests.test_vector_figure_tiny_font_fails) ... ok
+
+======================================================================
+FAIL: test_fig_qa_margin_is_configurable_without_ignoring_image (test_visual_regressions.VisualRegressionTests.test_fig_qa_margin_is_configurable_without_ignoring_image)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Codex\2026-11-20\nin\work\bigauto-figure-update\tests\test_visual_regressions.py", line 106, in test_fig_qa_margin_is_configurable_without_ignoring_image
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+AssertionError: 2 != 0 : usage: fig_qa.py [-h] [--out OUT] [--min-pt MIN_PT] [--width-mm WIDTH_MM]
+                 [--expect-figures EXPECT_FIGURES] [--check]
+                 pdf
+fig_qa.py: error: unrecognized arguments: --margin-pt 10
+
+
+======================================================================
+FAIL: test_fig_qa_wide_image_is_detected_and_default_margin_fails (test_visual_regressions.VisualRegressionTests.test_fig_qa_wide_image_is_detected_and_default_margin_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Codex\2026-11-20\nin\work\bigauto-figure-update\tests\test_visual_regressions.py", line 101, in test_fig_qa_wide_image_is_detected_and_default_margin_fails
+    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+AssertionError: 0 != 1 : {
+  "pdf": "C:\\Users\\user\\AppData\\Local\\Temp\\tmpzqcuvrzg\\wide.pdf",
+  "pages": 1,
+  "page_size_mm": [
+    211.7,
+    282.2
+  ],
+  "figures": [],
+  "fails": [],
+  "notes": []
+}
+
+
+======================================================================
+FAIL: test_fig_qa_wide_vector_is_detected (test_visual_regressions.VisualRegressionTests.test_fig_qa_wide_vector_is_detected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Codex\2026-11-20\nin\work\bigauto-figure-update\tests\test_visual_regressions.py", line 130, in test_fig_qa_wide_vector_is_detected
+    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+AssertionError: 0 != 1 : {
+  "pdf": "C:\\Users\\user\\AppData\\Local\\Temp\\tmpu03ghg2d\\wide-vector.pdf",
+  "pages": 1,
+  "page_size_mm": [
+    211.7,
+    282.2
+  ],
+  "figures": [],
+  "fails": [],
+  "notes": []
+}
+
+
+======================================================================
+FAIL: test_fig_qa_zero_margin_still_rejects_real_clipping (test_visual_regressions.VisualRegressionTests.test_fig_qa_zero_margin_still_rejects_real_clipping)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Codex\2026-11-20\nin\work\bigauto-figure-update\tests\test_visual_regressions.py", line 111, in test_fig_qa_zero_margin_still_rejects_real_clipping
+    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+AssertionError: 2 != 1 : usage: fig_qa.py [-h] [--out OUT] [--min-pt MIN_PT] [--width-mm WIDTH_MM]
+                 [--expect-figures EXPECT_FIGURES] [--check]
+                 pdf
+fig_qa.py: error: unrecognized arguments: --margin-pt 0
+
+
+======================================================================
+FAIL: test_prose_potential_disclaimer_remains_visible_for_review (test_visual_regressions.VisualRegressionTests.test_prose_potential_disclaimer_remains_visible_for_review)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Codex\2026-11-20\nin\work\bigauto-figure-update\tests\test_visual_regressions.py", line 97, in test_prose_potential_disclaimer_remains_visible_for_review
+    self.assertIn('review', result.stdout.lower())
+AssertionError: 'review' not found in '\n##### c:\\users\\user\\appdata\\local\\temp\\tmpn7g6tl77\\disclaimer.tex  (8 words)\n  defensive: this observation does not imply a universal guarantee.\n  paragraphs ending with a limitation/negation: 0 of 0\n\ntotal forbid: {}\n'
+
+======================================================================
+FAIL: test_prose_real_negative_results_are_review_candidates_not_failures (test_visual_regressions.VisualRegressionTests.test_prose_real_negative_results_are_review_candidates_not_failures)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Codex\2026-11-20\nin\work\bigauto-figure-update\tests\test_visual_regressions.py", line 88, in test_prose_real_negative_results_are_review_candidates_not_failures
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+AssertionError: 1 != 0 : 
+##### C:\Users\user\AppData\Local\Temp\tmpkjl7d5gz\negative-results.tex  (153 words)
+  paragraphs ending with a limitation/negation: 3 of 3
+
+TOTAL FORBID: {}
+
+
+----------------------------------------------------------------------
+Ran 22 tests in 7.753s
+
+FAILED (failures=6)

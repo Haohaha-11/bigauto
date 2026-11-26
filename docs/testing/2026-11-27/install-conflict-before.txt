@@ -1,0 +1,49 @@
+test_conflicting_skill_does_not_report_success_or_change_root (test_install.InstallContractTests.test_conflicting_skill_does_not_report_success_or_change_root) ... FAIL
+
+======================================================================
+FAIL: test_conflicting_skill_does_not_report_success_or_change_root (test_install.InstallContractTests.test_conflicting_skill_does_not_report_success_or_change_root)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Codex\2026-11-20\nin\work\bigauto-figure-update\tests\test_install.py", line 71, in test_conflicting_skill_does_not_report_success_or_change_root
+    self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+AssertionError: 0 == 0 : == BigAuto skills
+link ba-converge
+link ba-deepread
+link ba-figure
+link ba-findings
+link ba-format
+link ba-main-exp
+link ba-pilot
+link ba-plot
+link ba-robust
+link ba-support-exp
+link ba-survey
+link ba-table
+link ba-writing
+link bigauto
+== upstream skills
+== ARIS (1 skills via install_aris.sh)
+== scaffold project
+  + ./bigauto.yaml
+  + ./Experiment/.gitignore
+  + ./Experiment/FINDINGS.md
+  + ./Experiment/main/EXP_CARD.md
+  + ./Experiment/pilot/PILOT.md
+  + ./Experiment/support/REBUTTAL_MATRIX.md
+  + ./Research/convergence.md
+  + ./Research/deepread.md
+  + ./Research/proposal.md
+  + ./Research/topic-board.md
+  + ./Writing/FIGURE_PLAN.md
+  + ./Writing/STORYLINE.md
+
+Done. In /c/Users/user/Documents/Codex/2026-11-20/nin/work/reports/install-scratch/case-8ht5_icn/project with spaces start Claude Code and say: "用 bigauto 从选题开始" (or invoke /bigauto).
+Cross-model review (ARIS reviewer): one-time setup, see docs/install.md §Reviewer.
+Repo tools (paper pool, gallery, fig QA): python "/c/Users/user/Documents/Codex/2026-11-20/nin/work/bigauto-figure-update/tools/<tool>.py" ...
+skip ba-topic: /c/Users/user/Documents/Codex/2026-11-20/nin/work/reports/install-scratch/case-8ht5_icn/project with spaces/.claude/skills/ba-topic exists and is not BigAuto's link
+
+
+----------------------------------------------------------------------
+Ran 1 test in 17.361s
+
+FAILED (failures=1)

@@ -18,7 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 def load(name):
     spec = importlib.util.spec_from_file_location(name, ROOT / 'tools' / (name + '.py'))
     module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    with patch.object(sys, "path", [str(ROOT / "tools"), *sys.path]):
+        spec.loader.exec_module(module)
     return module
 
 class VisualRegressionTests(unittest.TestCase):
@@ -50,10 +51,35 @@ class VisualRegressionTests(unittest.TestCase):
     def test_fig_qa_reports_two_images_and_unknown_font(self):
         pdf = self.make_pdf('valid.pdf', [pymupdf.Rect(100,100,300,200),pymupdf.Rect(100,300,300,400)])
         result = self.run_tool('fig_qa.py', pdf, '--check', '--expect-figures', 2)
-        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertEqual(result.returncode,2,result.stderr)
         report = json.loads(result.stdout)
+        self.assertEqual(report["status"], "needs_review")
+        self.assertEqual(len(report["needs_review"]), 2)
         self.assertEqual(len(report['figures']),2)
         self.assertEqual(len(report['notes']),2)
+    def test_fig_qa_raster_with_extractable_label_still_needs_review(self):
+        pdf = self.make_pdf('mixed.pdf', [pymupdf.Rect(100,100,300,200)])
+        with pymupdf.open(pdf) as document:
+            document[0].insert_text((110,130), 'Readable overlay', fontsize=10)
+            document.saveIncr()
+        result = self.run_tool('fig_qa.py', pdf, '--check')
+        report = json.loads(result.stdout)
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertEqual(report['figures'][0]['min_font_pt'], 10)
+        self.assertTrue(report['figures'][0]['has_raster'])
+        self.assertTrue(report['needs_review'])
+    def test_fig_qa_readable_vector_passes_without_manual_typography(self):
+        with pymupdf.open() as source:
+            page = source.new_page(width=200, height=100)
+            page.insert_text((20,50), 'Readable vector', fontsize=10)
+            pdf = self.path / 'readable-vector.pdf'
+            with pymupdf.open() as document:
+                page = document.new_page(width=600, height=800)
+                page.show_pdf_page(pymupdf.Rect(100,100,300,200), source, 0)
+                document.save(pdf)
+        result = self.run_tool('fig_qa.py', pdf, '--check', '--expect-figures', 1)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(json.loads(result.stdout)['status'], 'passed')
     def test_fig_qa_missing_figure_fails(self):
         pdf = self.make_pdf('missing.pdf', [pymupdf.Rect(100,100,300,200)])
         self.assertEqual(self.run_tool('fig_qa.py',pdf,'--check','--expect-figures',2).returncode,1)
@@ -75,6 +101,67 @@ class VisualRegressionTests(unittest.TestCase):
         qa.write_contact_sheets([Image.new('RGB',(20,20),'blue') for _ in range(7)],self.path)
         self.assertTrue((self.path/'pages_01-06.png').exists())
         self.assertTrue((self.path/'pages_07-07.png').exists())
+    def test_prose_real_negative_results_are_review_candidates_not_failures(self):
+        paragraph = (
+            'We evaluated the same frozen protocol across three model sizes and two data regimes. '
+            'Each comparison used the registered seeds and retained every failed attempt in the denominator. '
+            'The observed effect was present in the high resource condition at all measured scales. '
+            'The effect does not transfer to low-resource settings.'
+        )
+        manuscript = self.path / 'negative-results.tex'
+        manuscript.write_text('\n\n'.join([paragraph] * 3), encoding='utf-8')
+        result = self.run_tool('prose_scan.py', manuscript, '--check')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('3 of 3', result.stdout)
+        self.assertIn('review', result.stdout.lower())
+    def test_prose_potential_disclaimer_remains_visible_for_review(self):
+        manuscript = self.path / 'disclaimer.tex'
+        manuscript.write_text('This observation does not imply a universal guarantee.', encoding='utf-8')
+        result = self.run_tool('prose_scan.py', manuscript, '--check')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('This observation', result.stdout)
+        self.assertIn('review', result.stdout.lower())
+    def test_fig_qa_wide_image_is_detected_and_default_margin_fails(self):
+        pdf = self.make_pdf('wide.pdf', [pymupdf.Rect(10,100,590,390)])
+        result = self.run_tool('fig_qa.py', pdf, '--check')
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(len(json.loads(result.stdout)['figures']), 1)
+    def test_fig_qa_margin_is_configurable_without_ignoring_image(self):
+        pdf = self.make_pdf('narrow-margin.pdf', [pymupdf.Rect(10,100,590,390)])
+        result = self.run_tool('fig_qa.py', pdf, '--check', '--margin-pt', 10, '--expect-figures', 1)
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertEqual(json.loads(result.stdout)['fails'], [])
+        self.assertEqual(len(json.loads(result.stdout)['figures']), 1)
+    def test_fig_qa_zero_margin_still_rejects_real_clipping(self):
+        pdf = self.make_pdf('outside-page.pdf', [pymupdf.Rect(-10,100,590,400)])
+        result = self.run_tool('fig_qa.py', pdf, '--check', '--margin-pt', 0)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(len(report['figures']), 1)
+        self.assertTrue(any('outside' in fail for fail in report['fails']))
+    def test_fig_qa_rejects_invalid_margin(self):
+        for margin in ['nan', 'inf', '-1']:
+            result = self.run_tool('fig_qa.py', 'unused.pdf', '--margin-pt', margin)
+            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self.assertIn('finite and nonnegative', result.stderr)
+    def test_fig_qa_wide_vector_is_detected(self):
+        with pymupdf.open() as source:
+            srcpage = source.new_page(width=580, height=200)
+            srcpage.draw_rect(pymupdf.Rect(1,1,579,199), color=(0,0,1))
+            srcpage.insert_text((20,50), 'wide evidence label', fontsize=10)
+            pdf = self.path / 'wide-vector.pdf'
+            with pymupdf.open() as document:
+                page = document.new_page(width=600,height=800)
+                page.show_pdf_page(pymupdf.Rect(10,100,590,300), source, 0)
+                document.save(pdf)
+        result = self.run_tool('fig_qa.py', pdf, '--check')
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(len(json.loads(result.stdout)['figures']), 1)
+    def test_fig_qa_four_images_cannot_satisfy_expect_six(self):
+        pdf = self.make_pdf('four.pdf', [pymupdf.Rect(100,y,300,y+100) for y in [50,220,390,560]])
+        result = self.run_tool('fig_qa.py', pdf, '--check', '--expect-figures', 6)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('found 4 figures, expected 6', json.loads(result.stdout)['fails'])
     def test_prose_ignores_optional_citation_and_figure_paths(self):
         prose = load('prose_scan')
         text = r'Results match \citep[see][p. 2]{robust2024,novel}. \includegraphics[width=0.5\linewidth]{robust/novel.pdf}'

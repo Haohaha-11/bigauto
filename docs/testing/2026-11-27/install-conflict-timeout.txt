@@ -1,0 +1,26 @@
+test_conflicting_skill_does_not_report_success_or_change_root (test_install.InstallContractTests.test_conflicting_skill_does_not_report_success_or_change_root) ... ERROR
+
+======================================================================
+ERROR: test_conflicting_skill_does_not_report_success_or_change_root (test_install.InstallContractTests.test_conflicting_skill_does_not_report_success_or_change_root)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Codex\2026-11-20\nin\work\bigauto-figure-update\tests\test_install.py", line 68, in test_conflicting_skill_does_not_report_success_or_change_root
+    result = self.run_install(self.project, '--init')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Codex\2026-11-20\nin\work\bigauto-figure-update\tests\test_install.py", line 26, in run_install
+    return subprocess.run([BASH, str(ROOT / 'tools/install.sh'), *map(str, args)],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\anaconda3.241215\Lib\subprocess.py", line 550, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\anaconda3.241215\Lib\subprocess.py", line 1209, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\anaconda3.241215\Lib\subprocess.py", line 1630, in _communicate
+    raise TimeoutExpired(self.args, orig_timeout)
+subprocess.TimeoutExpired: Command '['C:\\Program Files\\Git\\bin\\bash.exe', 'C:\\Users\\user\\Documents\\Codex\\2026-11-20\\nin\\work\\bigauto-figure-update\\tools\\install.sh', 'C:\\Users\\user\\Documents\\Codex\\2026-11-20\\nin\\work\\reports\\install-scratch\\case-o2srqnac\\project with spaces', '--init']' timed out after 60 seconds
+
+----------------------------------------------------------------------
+Ran 1 test in 90.093s
+
+FAILED (errors=1)
