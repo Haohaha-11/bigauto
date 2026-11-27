@@ -28,6 +28,7 @@ ytick.major.size: 2.5
 xtick.direction: out
 ytick.direction: out
 figure.dpi: 150
+figure.constrained_layout.use: True
 savefig.dpi: 300
 savefig.bbox: standard
 pdf.fonttype: 42

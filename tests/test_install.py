@@ -136,11 +136,25 @@ class InstallContractTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(list(self.base.iterdir()), [])
 
+    def test_unmatched_link_dir_rejected_before_mkdir(self):
+        profile = self.base / 'bad-link.sh'
+        profile.write_text('ARIS_SKILLS=(research-wiki)\nLINK_DIRS=(third_party/does-not-exist/foo)\n', encoding='utf-8')
+        result = self.run_install(self.project, '--profile', profile, '--init')
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn('LINK_DIRS', result.stderr)
+        self.assertFalse(self.project.exists())
+
     def test_init_and_repeat_preserve_project_work(self):
         first = self.run_install(self.project, '--init')
         self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
         state = self.project / 'bigauto.yaml'
         self.assertTrue(state.is_file())
+        root_pointer = (self.project / '.bigauto/root').read_text(encoding='utf-8').strip()
+        self.assertEqual(Path(root_pointer).resolve(), ROOT.resolve(), f'.bigauto/root unusable in native Python: {root_pointer!r}')
+        self.assertTrue((self.project / 'Experiment/pilot').is_dir())
+        self.assertTrue((self.project / 'Experiment/main').is_dir())
+        self.assertFalse((self.project / 'Experiment/pilot/PILOT.md').exists())
+        self.assertFalse((self.project / 'Experiment/main/EXP_CARD.md').exists())
         self.assertTrue((self.project / '.claude/skills/bigauto/SKILL.md').is_file())
         self.assertTrue((self.project / '.claude/skills/bigauto').is_symlink())
         self.assertTrue((self.project / '.claude/skills/research-wiki').is_symlink())

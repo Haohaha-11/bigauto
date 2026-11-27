@@ -25,6 +25,7 @@ def figure(width_key="cas-sc-full", height_ratio=0.45, *, width_inches=None, **k
     """Create a figure whose width equals the template column width."""
     use_style()
     w = WIDTHS[width_key] if width_inches is None else width_inches
+    kw.setdefault("layout", "constrained")
     return plt.subplots(figsize=(w, w * height_ratio), **kw)
 
 def panel_label(ax, text, dx=-0.02, dy=1.02):
@@ -32,6 +33,12 @@ def panel_label(ax, text, dx=-0.02, dy=1.02):
             ha="right", va="bottom")
 
 def despine_all(axes):
-    for ax in (axes.flat if hasattr(axes, "flat") else [axes]):
+    if hasattr(axes, "spines"):
+        items = [axes]
+    elif hasattr(axes, "flat"):
+        items = axes.flat
+    else:
+        items = axes
+    for ax in items:
         for s in ("top", "right"):
             ax.spines[s].set_visible(False)

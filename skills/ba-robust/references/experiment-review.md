@@ -18,9 +18,13 @@
 }
 ```
 
-`evidence` 必须覆盖本阶段主产物、评审读取的结果与冻结协议/数据/配置；工具会核对列出的文件及主产物，无法自动猜出遗漏的实验依赖。路径相对研究项目根目录。回执应保存在项目内独立文件，不把自身列入 evidence。partial/no 先补证据或收窄结论，再重新评审。
+`evidence` 必须覆盖本阶段主产物、评审读取的结果与冻结协议/数据/配置（下游阶段如 main-exp 建议一并列入上游冻结产物如 `PILOT.md`，便于回退后检测失效）；工具会核对列出的文件及主产物，无法自动猜出遗漏的实验依赖。路径必须相对研究项目根目录（不接受绝对路径）。回执应保存在项目内独立文件，不把自身列入 evidence。`verdict` 须为严格小写 `"yes"`，partial/no 先补证据或收窄结论，再重新评审。确定性检查器须写具体名称（如 `deterministic:pytest`），不接受裸 `deterministic`。
+
+Windows 下直接调用上游 `run_state.py` 时建议设置 `PYTHONUTF8=1`（或 `python -X utf8`），避免默认代码页编码状态符号报错：
 
 ```text
+python -X utf8 <BigAuto仓库>/third_party/aris/tools/run_state.py start <项目> study-01 --phases pilot,main-exp,findings,support-exp --executor codex
+python -X utf8 <BigAuto仓库>/third_party/aris/tools/run_state.py set <项目> study-01 pilot done --artifact Experiment/pilot/p01/PILOT.md
 python <BigAuto仓库>/tools/experiment_review.py accept <项目> study-01 pilot Experiment/pilot/p01/review.json
 python <BigAuto仓库>/tools/experiment_review.py resume <项目> study-01
 ```

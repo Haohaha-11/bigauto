@@ -9,9 +9,9 @@ Used by ba-figure step 1: pick a few reference figures of the right pattern befo
 
 Queries use literal keyword alternatives separated by |. Add --regex for regular expressions.
 
-Patterns: teaser, architecture, conceptual, pipeline, framework, taxonomy.
+Patterns: teaser, architecture, conceptual, pipeline, framework, taxonomy, comparison, results.
 """
-import argparse, hashlib, json, sys, urllib.request
+import argparse, hashlib, json, sys, urllib.error, urllib.request
 from collections import Counter
 from pathlib import Path
 
@@ -22,9 +22,9 @@ else:
 
 ROOT = Path(__file__).resolve().parent.parent
 FIGS = ROOT / "third_party" / "topconf-gallery" / "data" / "figures.json"
-SELECTED = ROOT / "third_party" / "topconf-gallery" / "data" / "selected.json"
 RAW = "https://raw.githubusercontent.com/qwdwqfwq/topconf-paper-figure-gallery/main/{path}"
 CACHE = Path.home() / ".cache" / "bigauto" / "gallery"
+VENUE_ALIASES = {"nips": "neurips"}
 
 
 def figures():
@@ -33,9 +33,11 @@ def figures():
 
 def search(a):
     pat = compile_query(a.query, getattr(a, "regex", False))
+    want_pattern = a.pattern.strip().lower() if a.pattern else None
+    want_venue = VENUE_ALIASES.get(a.venue.strip().lower(), a.venue.strip().lower()) if a.venue else None
     hits = [f for f in figures() if pat.search(f["title"])
-            and (not a.pattern or f["pattern"] == a.pattern)
-            and (not a.venue or f["venue"] == a.venue) and f["year"] >= a.min_year]
+            and (not want_pattern or f["pattern"].lower() == want_pattern)
+            and (not want_venue or f["venue"].lower() == want_venue) and f["year"] >= a.min_year]
     hits.sort(key=lambda f: (f.get("score") or 0), reverse=True)
     for f in hits[:a.n]:
         print(f"{f['id']:22s} {f['pattern']:12s} {f['venue']}{f['year']}  score {f.get('score', '-'):>6}  {f['title'][:90]}")
@@ -57,7 +59,13 @@ def fetch(a):
         source_key = hashlib.sha256(f["image"].encode("utf-8")).hexdigest()[:12]
         dst = out / (source_key + "-" + Path(f["image"]).name)
         if not dst.exists():
-            dst.write_bytes(urllib.request.urlopen(RAW.format(path=f["image"]), timeout=120).read())
+            try:
+                with urllib.request.urlopen(RAW.format(path=f["image"]), timeout=120) as resp:
+                    dst.write_bytes(resp.read())
+            except (urllib.error.URLError, OSError) as exc:
+                print(f"fetch failed for {i}: {exc}", file=sys.stderr)
+                failed = True
+                continue
         print(dst)
     return int(failed)
 
@@ -68,12 +76,17 @@ def patterns(_):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("search"); p.add_argument("query", help="literal keywords separated by |; use --regex for a regular expression"); p.add_argument("--regex", action="store_true"); p.add_argument("--pattern"); p.add_argument("--venue")
     p.add_argument("--min-year", type=int, default=2023); p.add_argument("-n", type=int, default=12)
     p = sub.add_parser("fetch"); p.add_argument("ids", nargs="+"); p.add_argument("--out")
     sub.add_parser("patterns")
     a = ap.parse_args()
+    if a.cmd == "search" and a.n < 0:
+        ap.error("-n must be nonnegative")
     return {"search": search, "fetch": fetch, "patterns": patterns}[a.cmd](a)
 
 

@@ -54,8 +54,13 @@ SOURCES = {
     "papers.cool": "current-paper discovery through arXiv category and time views",
     "arxiv": "primary-preprint verification, IDs, abstracts, and PDFs via aris:arxiv",
 }
-TIER = {"oral": 3, "outstanding": 3, "best": 3, "spotlight": 2, "highlight": 2, "poster": 1,
-        "technical": 1, "findings": 1, "finding": 1, "long": 1, "short": 1, "accept": 1}
+TIER = {
+    "oral": 3, "outstanding": 3, "best": 3, "top-5%": 3, "award candidate": 3,
+    "spotlight": 2, "highlight": 2, "top-25%": 2,
+    "poster": 1, "technical": 1, "findings": 1, "finding": 1, "long": 1, "short": 1,
+    "accept": 1, "main": 1, "industry": 1, "system demonstrations": 1, "journal": 1,
+}
+VENUE_ALIASES = {"neurips": "nips"}
 
 
 def years(spec):
@@ -68,6 +73,14 @@ def years(spec):
     return list(range(first, last + 1))
 
 
+def year_filter(value):
+    if value is None or value == "":
+        return set()
+    if isinstance(value, int):
+        return {value}
+    return set(years(str(value)))
+
+
 def venues(spec):
     """Expand a venue selector and reject names unsupported by the upstream pool."""
     value = (spec or "core").strip().lower()
@@ -75,15 +88,20 @@ def venues(spec):
         return list(CORE_VENUES)
     if value in {"all", "all-major", "major"}:
         return list(ALL_MAJOR_VENUES)
-    selected = [v.strip().lower() for v in value.split(",") if v.strip()]
+    selected = [VENUE_ALIASES.get(v.strip().lower(), v.strip().lower()) for v in value.split(",") if v.strip()]
     unknown = sorted(set(selected) - set(ALL_MAJOR_VENUES))
     if unknown:
         raise SystemExit(f"unsupported venue(s): {', '.join(unknown)}; run `venues` to list supported names")
     return selected
 
 
-def venue_filter(value):
-    return {v.strip().lower() for v in value.split(",") if v.strip()} if value else set()
+def venue_filter(value, *, normalize_venues=False):
+    if not value:
+        return set()
+    items = [v.strip().lower() for v in value.split(",") if v.strip()]
+    if normalize_venues:
+        items = [VENUE_ALIASES.get(v, v) for v in items]
+    return set(items)
 
 
 def text_value(value):
@@ -173,16 +191,34 @@ def status_info(status):
     s = text_value(status).strip().lower()
     s = re.sub(r"[-_]", " ", s)
     # Negated distinctions and nominations are not presentation decisions.
-    s = re.sub(r"\b(?:not|non|no)\s+(?:selected\s+for\s+)?(?:oral|spotlight|highlight|poster|best|outstanding|technical|findings?|long|short|rejected?)\b", "", s)
+    s = re.sub(
+        r"\b(?:not|non|no)\s+(?:selected\s+for\s+)?"
+        r"(?:oral|spotlight|highlight|poster|best|outstanding|technical|findings?|long|short|rejected?|"
+        r"award\s+candidate|main|industry|journal|system\s+demonstrations|top\s+5%|top\s+25%)(?:\b|(?=\s|$))",
+        "", s,
+    )
     if re.search(r"\bwithdraw(?:n|al)?\b", s):
         return "withdrawn", set()
     if re.search(r"\b(?:reject(?:ed|ion)?|desk\s+reject(?:ed|ion)?|not\s+accept(?:ed)?)\b", s):
         return "rejected", set()
     if re.search(r"\b(?:submitted|under\s+review|pending|awaiting)\b", s):
         return "unknown", set()
-    labels = {key for key in TIER if re.search(
-        r"\b" + key + (r"(?:ed)?" if key == "accept" else "")
-        + r"\b(?!\s+(?:nominat\w*|candidate|consideration)\b)", s)}
+    labels = set()
+    # Special multi-word / symbol statuses from real upstream conference pools:
+    # ICLR 2023 Top-5% / Top-25%, CVPR 2025 Award Candidate, ACL/EMNLP/NAACL tracks.
+    if re.search(r"\btop\s+5%(?!\s+(?:nominat\w*|candidate|consideration)\b)", s):
+        labels.add("top-5%")
+    if re.search(r"\btop\s+25%(?!\s+(?:nominat\w*|candidate|consideration)\b)", s):
+        labels.add("top-25%")
+    if re.search(r"\baward\s+candidate\b", s):
+        labels.add("award candidate")
+    if re.search(r"\bsystem\s+demonstrations\b", s):
+        labels.add("system demonstrations")
+    word_keys = [k for k in TIER if k not in {"top-5%", "top-25%", "award candidate", "system demonstrations"}]
+    for key in word_keys:
+        if re.search(r"\b" + key + (r"(?:ed)?" if key == "accept" else "")
+                     + r"\b(?!\s+(?:nominat\w*|candidate|consideration)\b)", s):
+            labels.add(key)
     return ("accepted", labels) if labels else ("unknown", set())
 
 
@@ -199,16 +235,21 @@ def record_tier(record):
     # withdrawal, or an unknown decision (including legacy pool tier values).
     if status_tier is None or status_tier == 0:
         return status_tier
-    return max(status_tier, tier(record.get("award")) or 0)
+    award = record.get("award")
+    if award is True or text_value(award).strip().lower() == "true":
+        return max(status_tier, 3)
+    return max(status_tier, tier(award) or 0)
 
 
 def status_matches(status, requested):
     decision, labels = status_info(status)
     aliases = {"accept": "accepted", "reject": "rejected", "withdraw": "withdrawn"}
+    # Treat ICLR 2023 Top-5% / Top-25% as Oral / Spotlight equivalents when filtering.
+    label_equivalents = {"oral": {"oral", "top-5%"}, "spotlight": {"spotlight", "top-25%"}}
     for name in requested:
         if aliases.get(name, name) == decision:
             return True
-        if decision == "accepted" and name in labels:
+        if decision == "accepted" and (name in labels or (labels & label_equivalents.get(name, set()))):
             return True
         # Preserve exact queries for upstream labels such as Submitted.
         if name == text_value(status).strip().lower():
@@ -248,6 +289,8 @@ def record_key(record):
 
 
 def build(args):
+    if not args.cache.is_dir():
+        print(f"warning: cache directory not found ({args.cache}); building from gallery fallback only", file=sys.stderr)
     output = args.output
     output.parent.mkdir(parents=True, exist_ok=True)
     with replace_after_write(output) as temporary:
@@ -380,10 +423,14 @@ def match(rec, pat):
 def search(args):
     pat = compile_query(args.query, getattr(args, "regex", False))
     st = {s.strip().lower() for s in args.status.split(",") if s.strip()}
-    vf = venue_filter(args.venue)
+    vf = venue_filter(args.venue, normalize_venues=True)
+    unknown_venues = sorted(vf - set(ALL_MAJOR_VENUES))
+    if unknown_venues:
+        print(f"warning: unrecognized venue code(s): {', '.join(unknown_venues)} (run `venues` to list standard codes)", file=sys.stderr)
+    yf = year_filter(getattr(args, "year", None))
     sf = venue_filter(args.source)
     hits = [r for r in load(args.pool) if match(r, pat)
-            and (not vf or r.get("venue") in vf) and (not args.year or r["year"] == args.year)
+            and (not vf or r.get("venue") in vf) and (not yf or r["year"] in yf)
             and (not sf or r.get("source") in sf)
             and (not st or status_matches(r["status"], st))]
     hits.sort(key=lambda r: (r["tier"] if r["tier"] is not None else -1, r["rating"] or 0, r["year"]), reverse=True)
@@ -395,9 +442,11 @@ def search(args):
 
 def stats(args):
     pat = compile_query(args.query, getattr(args, "regex", False))
+    vf = venue_filter(getattr(args, "venue", None), normalize_venues=True)
+    yf = year_filter(getattr(args, "year", None))
     g = defaultdict(list)
     for r in load(args.pool):
-        if match(r, pat):
+        if match(r, pat) and (not vf or r.get("venue") in vf) and (not yf or r["year"] in yf):
             g[(r["venue"], r["year"])].append(r)
     print("venue year  total  accepted  oral+spot  rejected  withdrawn  unknown  mean_rating(accepted)  mean_rating(rejected)")
     for (v, y), rs in sorted(g.items()):
@@ -405,7 +454,7 @@ def stats(args):
         for r in rs:
             groups[status_info(r.get("status"))[0]].append(r)
         acc, rej = groups["accepted"], groups["rejected"]
-        top = [r for r in acc if status_info(r.get("status"))[1] & {"oral", "spotlight"}]
+        top = [r for r in acc if (record_tier(r) or 0) >= 2]
         mr = lambda xs: f"{statistics.mean([r['rating'] for r in xs if r['rating'] is not None]):.2f}" if any(r["rating"] is not None for r in xs) else "-"
         print(f"{v:5s} {y}  {len(rs):5d}  {len(acc):8d}  {len(top):9d}  {len(rej):8d}  {len(groups['withdrawn']):9d}  {len(groups['unknown']):7d}  {mr(acc):>21}  {mr(rej):>21}")
 
@@ -423,16 +472,19 @@ def list_sources(_args):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("venues"); p.set_defaults(func=list_venues)
     p = sub.add_parser("sources"); p.set_defaults(func=list_sources)
     p = sub.add_parser("fetch"); p.add_argument("--venues", default="core"); p.add_argument("--years", default="2023-2026")
     p.add_argument("--cache", type=Path, default=CACHE)
     p = sub.add_parser("build"); p.add_argument("--cache", type=Path, default=CACHE); p.add_argument("--output", type=Path, default=POOL)
-    p = sub.add_parser("search"); p.add_argument("query", help="literal keywords separated by |; use --regex for a regular expression"); p.add_argument("--regex", action="store_true"); p.add_argument("--venue"); p.add_argument("--year", type=int)
+    p = sub.add_parser("search"); p.add_argument("query", help="literal keywords separated by |; use --regex for a regular expression"); p.add_argument("--regex", action="store_true"); p.add_argument("--venue"); p.add_argument("--year", help="YYYY or YYYY-YYYY")
     p.add_argument("--status", default=""); p.add_argument("--source", default=""); p.add_argument("-n", type=int, default=30)
     p.add_argument("--pool", type=Path, default=POOL)
-    p = sub.add_parser("stats"); p.add_argument("query", help="literal keywords separated by |; use --regex for a regular expression"); p.add_argument("--regex", action="store_true"); p.add_argument("--pool", type=Path, default=POOL)
+    p = sub.add_parser("stats"); p.add_argument("query", help="literal keywords separated by |; use --regex for a regular expression"); p.add_argument("--regex", action="store_true"); p.add_argument("--venue"); p.add_argument("--year", help="YYYY or YYYY-YYYY"); p.add_argument("--pool", type=Path, default=POOL)
     a = ap.parse_args()
     handlers = {"venues": list_venues, "sources": list_sources, "fetch": fetch, "build": build, "search": search, "stats": stats}
     handlers[a.cmd](a)

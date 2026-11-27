@@ -118,4 +118,18 @@ class BatchTests(unittest.TestCase):
         self.assertEqual(retry.returncode,0,retry.stdout+retry.stderr)
         self.assertFalse(lock.exists())
 
+    def test_relative_python_and_windows_backslash_codex_bin_work_after_cd(self):
+        self.fake()
+        py_wrap = self.root / 'pywrap.sh'
+        py_wrap.write_text(f'#!/usr/bin/env bash\nexec "{sys.executable.replace(chr(92), "/")}" "$@"\n', encoding='utf-8')
+        env = os.environ.copy()
+        env['CODEX_BIN'] = r'.\mock.sh'
+        env['PYTHON_BIN'] = './pywrap.sh'
+        result = subprocess.run(
+            [str(BASH), str(ROOT / 'tools/imagegen_batch.sh').replace('\\', '/'), str(self.figure).replace('\\', '/')],
+            cwd=self.root, env=env, capture_output=True, text=True, encoding='utf-8',
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertTrue((self.figure / '.imagegen-prompt.sha256').is_file())
+
 if __name__=='__main__': unittest.main()

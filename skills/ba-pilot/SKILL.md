@@ -27,7 +27,7 @@ description: "BigAuto 预实验：选题基本确定后做 solid 且保留的小
    - 再像人一样往下问：效应有多大？在哪些条件下出现、哪些条件下消失？有没有更简单的解释？它对 proposal 意味着什么调整？
    - 用 `aris:analyze-results` 出对比表，用 `aris:result-to-claim` 让另一个模型判断结果支持哪些 claim、不支持哪些。
 4. 在同一份 `PILOT.md` 的"结果与分析"和"对 proposal 的建议"两节追加分析，保留已冻结的协议及其记录，并画出 Fig.1 的草图（数据图走 ba-plot）。
-5. 停下来让人决定：定题、调整 proposal，还是按 rollback.md 回退。
+5. 停下来让人决定：定题、调整 proposal，还是按 `skills/bigauto/references/rollback.md` 回退。
 
 ## 过门
 

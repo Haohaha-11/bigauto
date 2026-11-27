@@ -98,9 +98,13 @@ def main():
     a = ap.parse_args()
     cache = Path(a.cache); cache.mkdir(parents=True, exist_ok=True)
     cfg = json.loads((TP / "SOURCES.json").read_text(encoding="utf-8"))
-    only = {x for x in a.only.split(",") if x}
+    known = {src["name"] for src in cfg["sources"]}
+    only = {x.strip() for x in a.only.split(",") if x.strip()}
+    unknown = sorted(only - known)
+    if unknown:
+        raise SystemExit(f"unknown --only source(s): {', '.join(unknown)}; known: {', '.join(sorted(known))}")
     lock_path = TP / "LOCK.json"
-    lock = json.loads(lock_path.read_text()) if lock_path.exists() else {}
+    lock = json.loads(lock_path.read_text(encoding="utf-8")) if lock_path.exists() else {}
     for src in cfg["sources"]:
         if only and src["name"] not in only:
             continue
@@ -108,7 +112,7 @@ def main():
         commit, kept, big = snapshot(src, clone)
         lock[src["name"]] = {"repo": src["repo"], "commit": commit, "files": kept}
         print(f"{src['name']:24s} {commit[:10]}  kept {kept:5d}  big-dropped {big}")
-    lock_path.write_text(json.dumps(lock, indent=2, sort_keys=True) + "\n")
+    lock_path.write_text(json.dumps(lock, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

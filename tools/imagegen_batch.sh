@@ -33,10 +33,22 @@ if [[ $# -eq 0 ]]; then
   exit 2
 fi
 
-codex_bin="${CODEX_BIN:-codex}"
-if [[ $codex_bin == */* && $codex_bin != /* && $codex_bin != [a-zA-Z]:/* ]]; then
-  codex_bin="$PWD/$codex_bin"
-fi
+resolve_bin() {
+  local bin=$1
+  if [[ $bin == *\\* ]]; then
+    if command -v cygpath >/dev/null 2>&1; then
+      bin=$(cygpath -u "$bin")
+    else
+      bin=${bin//\\//}
+    fi
+  fi
+  if [[ $bin == */* && $bin != /* && $bin != [a-zA-Z]:/* ]]; then
+    bin="$PWD/$bin"
+  fi
+  printf '%s' "$bin"
+}
+
+codex_bin=$(resolve_bin "${CODEX_BIN:-codex}")
 if ! command -v "$codex_bin" >/dev/null; then
   echo 'Local Codex CLI not found on PATH or at CODEX_BIN.' >&2
   exit 2
@@ -51,7 +63,7 @@ else
   exit 2
 fi
 
-python_bin="${PYTHON_BIN:-python}"
+python_bin=$(resolve_bin "${PYTHON_BIN:-python}")
 if ! command -v "$python_bin" >/dev/null || ! "$python_bin" -c 'from PIL import Image' >/dev/null 2>&1; then
   echo 'Python with Pillow is required to validate candidate PNGs; set PYTHON_BIN if needed.' >&2
   exit 2

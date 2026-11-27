@@ -1,9 +1,11 @@
 # BigAuto 项目状态。字段说明见 skills/bigauto/references/project-layout.md
 project: <name>
+direction: <broad research direction>
 venue: <target venue + year + track, or journal>
 budget:
-  compute: <e.g. 8×H100 for 2 weeks>
-  api: <e.g. no limit / 500 CNY>
+  compute: <e.g. 8×H100 for 2 weeks / unknown>
+  api: <e.g. no limit / 500 CNY / unknown>
+  data: <e.g. public datasets / private access required / unknown>
 stage: topic
 gates: []
 decisions: []

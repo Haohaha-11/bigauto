@@ -17,8 +17,8 @@
 | 环节 | skill | 主路由 | 辅助 | 产物 | 过门 | 人 |
 |---|---|---|---|---|---|---|
 | 预实验 | ba-pilot | `aris:experiment-bridge`（只跑 pilot 规模） | `ccfa:ccf-experiment-designer`、`aris:analyze-results`、`aris:result-to-claim` | `Experiment/pilot/<id>/` | 能复算、预期先写、能否定；附分析 | 定题 / 调整 |
-| 主实验家族 | ba-main-exp | `aris:experiment-plan`（claim-driven）→ `aris:experiment-bridge` → `aris:run-experiment` / `aris:experiment-queue` | `hero/RULES.md`、`aris:ablation-planner`（机制方向）、`autoresearch-loop`（有单一指标时的 keep/discard 循环）、`ccfa:ccf-research-engineer` | `Experiment/main/<exp>/EXP_CARD.md` | 展开门：结果 X 会多出哪句话或哪张图 | 统计检验需同意 |
-| Findings | ba-findings | `aris:result-to-claim` | `aris:analyze-results`、`claim2evidence`（Audit 模式） | `Experiment/FINDINGS.md` | 每条：一句话结论 + 支撑证据 + 适用边界 | 进正文与否 |
+| 主实验家族 | ba-main-exp | `aris:experiment-plan`（claim-driven）→ `aris:experiment-bridge` → `aris:run-experiment` / `aris:experiment-queue` | `hero/RULES.md`、`aris:ablation-planner`（机制方向）、`autoresearch-loop`（有单一指标时的 keep/discard 循环）、`ccfa:ccf-experiment-designer` | `Experiment/main/<exp>/EXP_CARD.md` | 展开门：结果 X 会多出哪句话或哪张图 | 统计检验需同意 |
+| Findings | ba-findings | `aris:result-to-claim` | `aris:analyze-results`、`aris:experiment-audit`、`third_party/claim2evidence`（Audit 模式参考） | `Experiment/FINDINGS.md` | 每条：一句话结论 + 支撑证据 + 适用边界 | 进正文与否 |
 | 补充实验 | ba-support-exp | `aris:kill-argument`（最强拒稿论证 + 裁决） | `aris:research-review`、`ai-scientist-v2` 审稿表、`ccfa:ccf-paper-reviewer` | `Experiment/support/REBUTTAL_MATRIX.md` | 每条反驳：补实验或改稿 | — |
 | 回退 | bigauto | `references/rollback.md` | `third_party/aris/skills/shared-references/resumable-runs.md` | `bigauto.yaml` 的 `rollbacks` | — | 确认 |
 
@@ -36,5 +36,5 @@
 
 | 环节 | skill | 主路由 | 辅助 |
 |---|---|---|---|
-| 错误鲁棒性 | ba-robust | `third_party/aris/tools/run_state.py`（`third_party/aris/skills/shared-references/resumable-runs.md`）、`aris:experiment-queue` | `third_party/hero/skills/session-handoff`、`third_party/hero/skills/goal-pulse`、`third_party/aris/docs/SESSION_RECOVERY_GUIDE.md`、`third_party/aris/docs/WATCHDOG_GUIDE.md` |
+| 错误鲁棒性 | ba-robust | `tools/experiment_review.py` + `third_party/aris/tools/run_state.py`（`third_party/aris/skills/shared-references/resumable-runs.md`）、`aris:experiment-queue` | `aris:monitor-experiment`、`aris:training-check`、`third_party/hero/skills/session-handoff`、`third_party/hero/skills/goal-pulse`、`third_party/aris/docs/SESSION_RECOVERY_GUIDE.md`、`third_party/aris/docs/WATCHDOG_GUIDE.md` |
 | 审计链 | （按需） | `aris:experiment-audit` → `aris:result-to-claim` → `aris:paper-claim-audit` → `aris:citation-audit` → `aris:kill-argument` | `ccfa:ccf-integrity-auditor`、`scholar-forge/scripts` |

@@ -33,8 +33,14 @@ ARIS 的产物（`IDEA_REPORT.md`、`refine-logs/`、`EXPERIMENT_PLAN.md`、`EXP
 
 ```yaml
 project: <name>
+direction: <broad research direction>
 venue: <target venue or journal>
-stage: topic | survey | converge | deepread | pilot | main-exp | findings | support-exp | writing
+budget:
+  compute: <e.g. 8×H100 for 2 weeks / unknown>
+  api: <e.g. no limit / 500 CNY / unknown>
+  data: <e.g. public datasets / unknown>
+stage: topic | survey | converge | deepread | pilot | main-exp | findings | support-exp | format | writing
+# 写作阶段的 figure / plot / table 属 writing 下的子任务，也可在 gates 中单独记 stage: figure / plot / table
 gates:            # 每过一个门追加一条
   - stage: converge
     passed: 2026-11-12

@@ -43,14 +43,14 @@ keywords、tldr、abstract、rating、n_reviews、quality_signal、source、url
 ## 检索
 
 ```bash
-python tools/paper_pool.py search "retrieval|retrieval-augmented|\\bRAG\\b" \
+python tools/paper_pool.py search "retrieval|retrieval-augmented|\\bRAG\\b" --regex \
   --venue aaai,acl,cvpr,eccv,iclr,icml,nips \
   --year 2025 --status oral,spotlight -n 30
 
-python tools/paper_pool.py stats "long video|temporal grounding|video memory"
+python tools/paper_pool.py stats "long video|temporal grounding|video memory" --year 2024-2025
 ```
 
-搜索使用标题、关键词、领域、TLDR 和摘要前 600 字做词面匹配。`|` 表示正则表达式中的或。它适合做可复现的范围统计和初步召回，papers.cool 与 arXiv 的最新论文发现和正式入库由 `ba-topic`、`ba-survey` 以及 ARIS 的 `aris:arxiv` 负责。
+搜索使用标题、关键词、领域、TLDR 和摘要前 600 字做词面匹配。默认按字面关键词匹配，`|` 分隔多个备选词（不会误解 `C++` 或括号）；需要使用 `\bRAG\b` 等正则表达式时显式加 `--regex`。它适合做可复现的范围统计和初步召回，papers.cool 与 arXiv 的最新论文发现和正式入库由 `ba-topic`、`ba-survey` 以及 ARIS 的 `aris:arxiv` 负责。
 
 ## 证据口径
 

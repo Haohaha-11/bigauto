@@ -56,7 +56,7 @@ description: "BigAuto 主实验家族：围绕定好的选题展开实验（广�
    开跑前在 EXP_CARD 标注是否包含统计检验；包含时关联 `bigauto.yaml` 中覆盖本实验与检验范围的人工同意记录，缺记录则只暂停该检验，不把期刊要求当作人的同意。
 3. 每个实验跑完：在 EXP_CARD 里写结果、对照"如果 X 会多出什么"、下一步往哪个方向展开。
 4. 积累到能形成 finding 时进入 ba-findings；需要时交替进行。
-5. 结果推翻预实验时，按 rollback.md 提议回退。
+5. 结果推翻预实验时，按 `skills/bigauto/references/rollback.md` 提议回退。
 
 ## 过门（进入写作主体之前）
 

@@ -8,11 +8,11 @@ bash ~/bigauto/tools/install.sh ~/research/my-project --init
 ```
 
 - 所有 skill 以软链接装到 `<project>/.claude/skills/`。ARIS 通过项目内 manifest 和 `<project>/.aris/tools` 定位仓库。
-- ARIS 的 30 个 skill（加自动带上的依赖）经 ARIS 自己的安装器安装，清单在 `<project>/.aris/installed-skills.txt`；卸载 ARIS 部分：`bash ~/bigauto/third_party/aris/tools/install_aris.sh <project> --uninstall`。
-- `--init` 从 `templates/project/` 建好 Research / Experiment / Writing 和 `bigauto.yaml`，已有文件不覆盖。
+- ARIS 的 30 个 skill（加自动带上的依赖）经 ARIS 自己的安装器安装，清单在 `<project>/.aris/installed-skills.txt`；卸载 ARIS 部分需在交互终端执行：`bash ~/bigauto/third_party/aris/tools/install_aris.sh <project> --uninstall`（会提示确认）。
+- `--init` 从 `templates/project/` 建好 Research / Experiment / Writing 和 `bigauto.yaml`，已有文件不覆盖（单次实验模板 `PILOT.md` / `EXP_CARD.md` 由对应环节按实验子目录创建）。
 - 先看计划时加 `--dry-run`。目标目录尚不存在时，使用空的临时目录计算 ARIS 安装计划。
-- 安装清单在 `profiles/default.sh`，想多装或少装就改这个文件（或复制一份用 `--profile` 指定）。
-- 在 Windows 的 Git Bash 中，设置 `MSYS=winsymlinks:nativestrict` 以创建原生符号链接。运行 shell 需要具备创建符号链接的权限。
+- 安装清单在 `profiles/default.sh`，想多装或少装就改这个文件（或复制一份用 `--profile` 指定）；在已有项目里减少 skill 需先删掉对应软链接或卸载 ARIS 后再重装。
+- 在 Windows 上请直接在 Git Bash 中运行 `tools/install.sh`（不要从 PowerShell/CMD 调用可能指向 WSL 的 `bash.exe`）。安装器会自动启用 `MSYS=winsymlinks:nativestrict` 并在写入前探测原生符号链接权限，`.bigauto/root` 会写成 PowerShell、Python 与 Git Bash 通用的路径格式。
 
 装完在项目目录启动 Claude Code，说"用 bigauto 从选题开始"或直接 `/bigauto`。
 

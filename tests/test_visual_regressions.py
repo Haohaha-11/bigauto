@@ -205,5 +205,144 @@ class VisualRegressionTests(unittest.TestCase):
         self.assertEqual(request.call_count,2)
         self.assertEqual({p.read_bytes() for p in self.path.glob('*.png')},{b'first',b'second'})
 
+    def test_fig_qa_translated_and_scaled_form_xobject_has_no_phantom_box(self):
+        # Simulate pdflatex \includegraphics placement (cm translation + scale on a local (0,0,w,h) Form XObject).
+        with pymupdf.open() as fig_doc:
+            fpg = fig_doc.new_page(width=466.58, height=209.96)
+            fpg.draw_rect(pymupdf.Rect(5, 5, 461, 204), color=(0, 0.4, 0.7))
+            fpg.insert_text((30, 100), 'Placed vector label', fontsize=10)
+            fig_bytes = fig_doc.tobytes()
+        with pymupdf.open() as doc:
+            page = doc.new_page(width=595.28, height=841.89)
+            # Use show_pdf_page first, then rewrite the page stream to pdflatex-style cm + /Do placement.
+            with pymupdf.open(stream=fig_bytes, filetype='pdf') as src:
+                page.show_pdf_page(pymupdf.Rect(0, 841.89 - 209.96, 466.58, 841.89), src, 0)
+            xname = page.get_xobjects()[0][1]
+            # Place scaled to 50% width (~82.3mm) centered at (150, 450) in PDF coords.
+            new_stream = f'q 1 0 0 1 150 450 cm q 0.5 0 0 0.5 0 0 cm /{xname} Do Q Q\n'.encode('latin1')
+            doc.update_stream(page.get_contents()[0], new_stream)
+            pdf = self.path / 'pdflatex-like.pdf'
+            doc.save(pdf)
+        result = self.run_tool('fig_qa.py', pdf, '--out', self.path / 'qa', '--check', '--expect-figures', 1, '--width-mm', 82.3, '--min-pt', 4.5)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(len(report['figures']), 1)
+        self.assertAlmostEqual(report['figures'][0]['width_mm'], 82.3, delta=0.5)
+        self.assertEqual(report['fails'], [])
+
+    def test_fig_qa_missing_and_corrupt_pdf_fail_cleanly_without_mkdir(self):
+        out_missing = self.path / 'out-missing'
+        res = self.run_tool('fig_qa.py', self.path / 'no-such.pdf', '--out', out_missing, '--check')
+        self.assertEqual(res.returncode, 2)
+        self.assertFalse(out_missing.exists())
+        self.assertNotIn('Traceback', res.stderr)
+        bad_pdf = self.path / 'corrupt.pdf'
+        bad_pdf.write_text('not a pdf', encoding='utf-8')
+        out_bad = self.path / 'out-bad'
+        res2 = self.run_tool('fig_qa.py', bad_pdf, '--out', out_bad, '--check')
+        self.assertEqual(res2.returncode, 2)
+        self.assertFalse(out_bad.exists())
+
+    def test_svg_overview_exports_pdf_closes_handle_and_passes_fig_qa(self):
+        import xml.etree.ElementTree as ET
+        so = load('svg_overview')
+        svg = so.SVG(164.6, 65.0)
+        svg.panel(2, 2, 76, 60, 'Stage 1 & 2')
+        svg.box(6, 14, 30, 14, 'Score > 0')
+        svg.arrow(36, 21, 50, 21, label='p < 0.05')
+        svg.text(6, 40, 'Quoted "ok"', family='"Times New Roman", serif')
+        out_svg = self.path / 'nested' / 'arch.svg'
+        svg.dump(out_svg, pdf=True)
+        ET.fromstring(out_svg.read_text(encoding='utf-8'))
+        out_pdf = out_svg.with_suffix('.pdf')
+        self.assertTrue(out_pdf.is_file())
+        # Embed in a manuscript page and verify fig_qa passes >= 8pt default gate.
+        manuscript = self.path / 'svg-manuscript.pdf'
+        with pymupdf.open(out_pdf) as src, pymupdf.open() as doc:
+            page = doc.new_page(width=595.28, height=841.89)
+            page.show_pdf_page(pymupdf.Rect(64, 150, 64 + src[0].rect.width, 150 + src[0].rect.height), src, 0)
+            doc.save(manuscript)
+        res = self.run_tool('fig_qa.py', manuscript, '--out', self.path / 'qa-svg', '--check', '--expect-figures', 1)
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        # Verify Windows file handle is not leaked by dump().
+        out_pdf.unlink()
+        self.assertFalse(out_pdf.exists())
+
+    def test_bigauto_style_defaults_unclipped_and_despine_accepts_list(self):
+        import matplotlib
+        matplotlib.use('Agg')
+        import matplotlib.pyplot as plt
+        bs = load('bigauto_style')
+        for key in bs.WIDTHS:
+            fig, ax = bs.figure(key, height_ratio=0.55)
+            ax.plot([0, 10], [1, 2])
+            ax.set_xlabel('Budget (tokens)')
+            ax.set_ylabel('Accuracy (%)')
+            ax.set_title('Default layout')
+            bs.panel_label(ax, 'a')
+            out = self.path / f'{key}.pdf'
+            fig.savefig(out)
+            plt.close(fig)
+            with pymupdf.open(out) as doc:
+                pg = doc[0]
+                for b in pg.get_text('dict')['blocks']:
+                    for line in b.get('lines', []):
+                        for span in line.get('spans', []):
+                            if span['text'].strip():
+                                r = pymupdf.Rect(span['bbox'])
+                                self.assertTrue(pg.rect.contains(r), f'{key} clipped span {span["text"]!r}: {r} vs {pg.rect}')
+        fig, (ax1, ax2) = bs.figure('cas-sc-full', nrows=1, ncols=2)
+        bs.despine_all([ax1, ax2])
+        self.assertFalse(ax1.spines['top'].get_visible())
+        self.assertFalse(ax2.spines['right'].get_visible())
+        plt.close(fig)
+
+    def test_prose_wrapped_phrases_root_includes_and_non_prose_stripping(self):
+        sec = self.path / 'sections'
+        sec.mkdir()
+        (sec / 'sub.tex').write_text('Clean subsection text.\n', encoding='utf-8')
+        (sec / 'ch1.tex').write_text(r'\input{sections/sub}' + '\n', encoding='utf-8')
+        clean = self.path / 'clean_main.tex'
+        clean.write_text(
+            r'\documentclass{article}' '\n'
+            r'\newcommand{\mycmd}{novel}' '\n'
+            r'\begin{document}' '\n'
+            r'\input{sections/ch1}' '\n'
+            r'$$ x_{\text{novel}} $$ \[ y_{\text{robust}} \]' '\n'
+            r'\begin{equation} z_{\text{novel}} = 1 \end{equation}' '\n'
+            r'\begin{verbatim} novel robust \end{verbatim}' '\n'
+            r'See \cref{fig:novel}, \autoref{sec:robust}, \texttt{novel-id}, \verb|novel|, \bibliography{novel-refs}.' '\n'
+            r'\end{document}' '\n',
+            encoding='utf-8',
+        )
+        res_clean = self.run_tool('prose_scan.py', clean, '--check')
+        self.assertEqual(res_clean.returncode, 0, res_clean.stdout + res_clean.stderr)
+        wrapped = self.path / 'wrapped.tex'
+        wrapped.write_text(
+            'First, we\nbelieve this holds. Second, it is worth\nnoting that variance drops.\n\n'
+            + ' '.join(['word'] * 42) + ' Our evaluation cannot isolate hardware variance.\\footnote{A100.}\n\\end{document}\n',
+            encoding='utf-8',
+        )
+        res_wrap = self.run_tool('prose_scan.py', wrapped, '--check')
+        self.assertEqual(res_wrap.returncode, 1, res_wrap.stdout + res_wrap.stderr)
+        self.assertIn("'we believe': 1", res_wrap.stdout)
+        self.assertIn("'it is worth noting': 1", res_wrap.stdout)
+        self.assertIn('1 of 1', res_wrap.stdout)
+
+    def test_crop_creates_parent_dir_handles_corrupt_and_custom_threshold(self):
+        src = self.path / 'pale.png'
+        im = Image.new('RGB', (200, 200), 'white')
+        im.paste((242, 242, 242), (60, 60, 140, 140))  # #F2F2F2 (diff=13)
+        im.save(src)
+        dst = self.path / 'new_subdir' / 'cropped.png'
+        res = self.run_tool('crop.py', src, dst, 80, '--threshold', 10)
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        self.assertTrue(dst.is_file())
+        bad = self.path / 'bad.png'
+        bad.write_text('corrupt', encoding='utf-8')
+        res_bad = self.run_tool('crop.py', bad, self.path / 'bad-out.png', 80)
+        self.assertEqual(res_bad.returncode, 1)
+        self.assertNotIn('Traceback', res_bad.stderr)
+
 if __name__ == '__main__':
     unittest.main()

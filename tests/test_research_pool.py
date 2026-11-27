@@ -65,11 +65,22 @@ class ResearchStatusRegressionTests(unittest.TestCase):
             "Poster (not oral)": ("accepted", 1),
             "finding": ("accepted", 1), "Highlight": ("accepted", 2),
             "Not Highlight": ("unknown", None),
+            "Top-5%": ("accepted", 3), "Top-25%": ("accepted", 2),
+            "Award Candidate": ("accepted", 3), "Main": ("accepted", 1),
+            "Industry": ("accepted", 1), "System Demonstrations": ("accepted", 1),
+            "Journal": ("accepted", 1), "Not Main": ("unknown", None),
+            "Not Award Candidate": ("unknown", None),
         }
         for status, (decision, tier) in cases.items():
             with self.subTest(status=status):
                 self.assertEqual(paper_pool.status_info(status)[0], decision)
                 self.assertEqual(paper_pool.tier(status), tier)
+        self.assertTrue(paper_pool.status_matches("Top-5%", {"oral"}))
+        self.assertTrue(paper_pool.status_matches("Top-25%", {"spotlight"}))
+        self.assertEqual(paper_pool.record_tier({"status": "Main", "award": True}), 3)
+        self.assertEqual(paper_pool.record_tier({"status": "Main", "award": "True"}), 3)
+        self.assertIsNone(paper_pool.record_tier({"status": "Submitted", "award": True}))
+        self.assertEqual(paper_pool.record_tier({"status": "Reject", "award": True}), 0)
 
     def make_legacy_pool(self, root):
         statuses = ["Submitted", "Under Review", "", "Oral", "Not Oral",
@@ -175,5 +186,54 @@ class ResearchQueryRegressionTests(unittest.TestCase):
         self.assertAlmostEqual(summary[1], statistics.pstdev(scores))
         self.assertEqual(paper_pool.mean_rating({"rating_avg": summary}), 3.0)
         self.assertIsNone(paper_pool.mean_rating({"rating_avg": ["N/A", 5]}))
+
+    def test_search_stats_venue_alias_year_range_and_gbk_output(self):
+        import os
+        with tempfile.TemporaryDirectory() as scratch:
+            pool = Path(scratch) / "pool.jsonl.gz"
+            rows = [
+                dict(venue="nips", year=2024, title="DM²: Naïve Retrieval", status="Top-5%", award="", tier=None, rating=8.0, url="", source="paperlists"),
+                dict(venue="nips", year=2025, title="Highlight Retrieval", status="Highlight", award="", tier=None, rating=7.5, url="", source="paperlists"),
+                dict(venue="nips", year=2023, title="Older Rejected Retrieval", status="Reject", award="", tier=0, rating=5.0, url="", source="paperlists"),
+            ]
+            with gzip.open(pool, "wt", encoding="utf-8") as fh:
+                for row in rows:
+                    fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+            env = dict(os.environ, PYTHONUTF8="0", PYTHONIOENCODING="gbk")
+            res = subprocess.run(
+                [sys.executable, str(paper_pool.ROOT / "tools/paper_pool.py"),
+                 "search", "Retrieval", "--venue", "neurips", "--year", "2024-2025", "--pool", str(pool)],
+                env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20,
+            )
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertIn("Highlight Retrieval", res.stdout)
+            self.assertNotIn("Older Rejected", res.stdout)
+            self.assertLess(res.stdout.index("Top-5%"), res.stdout.index("Highlight"))
+            st = subprocess.run(
+                [sys.executable, str(paper_pool.ROOT / "tools/paper_pool.py"),
+                 "stats", "Retrieval", "--venue", "neurips", "--year", "2024-2025", "--pool", str(pool)],
+                env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20,
+            )
+            self.assertEqual(st.returncode, 0, st.stderr)
+            lines = st.stdout.splitlines()
+            self.assertEqual(len(lines), 3)  # header + 2024 + 2025
+            self.assertEqual(lines[1].split()[2:5], ["1", "1", "1"])  # Top-5% counted in accepted & oral+spot
+            self.assertEqual(lines[2].split()[2:5], ["1", "1", "1"])  # Highlight counted in accepted & oral+spot
+
+    def test_gallery_case_insensitive_filters_and_negative_limit(self):
+        rows = [
+            dict(id="1", title="Agent Pipeline", pattern="pipeline", venue="neurips", year=2025, score=9.0),
+            dict(id="2", title="Agent Arch", pattern="architecture", venue="iclr", year=2025, score=8.0),
+        ]
+        with patch.object(gallery, "figures", return_value=rows):
+            stream = io.StringIO()
+            with contextlib.redirect_stdout(stream):
+                gallery.search(SimpleNamespace(query="agent", pattern="Pipeline", venue="NIPS", min_year=2024, n=10))
+            self.assertEqual([line.split()[0] for line in stream.getvalue().splitlines()], ["1"])
+        res = subprocess.run(
+            [sys.executable, str(paper_pool.ROOT / "tools/gallery.py"), "search", "agent", "-n", "-1"],
+            capture_output=True, text=True, encoding="utf-8", timeout=20,
+        )
+        self.assertEqual(res.returncode, 2)
 
 if __name__=='__main__': unittest.main()

@@ -21,6 +21,8 @@ case "$(uname -s)" in
     ;;
 esac
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT_HOST="$ROOT"
+if command -v cygpath >/dev/null 2>&1; then ROOT_HOST="$(cygpath -m "$ROOT")"; fi
 PROJECT="" PROFILE="$ROOT/profiles/default.sh" DRY=false INIT=false
 usage_error() { echo "安装参数错误：$*" >&2; exit 2; }
 while [ $# -gt 0 ]; do
@@ -73,7 +75,26 @@ check_link() {  # check_link <src_dir>; preflight must not mutate the project.
   fi
 }
 for d in "$ROOT"/skills/*/; do check_link "${d%/}"; done
-for pat in "${LINK_DIRS[@]}"; do for d in "$ROOT"/$pat; do [ ! -d "$d" ] || check_link "$d"; done; done
+unmatched_link_dirs=0
+shopt -s nullglob
+for pat in "${LINK_DIRS[@]}"; do
+  matched=0
+  for d in "$ROOT"/$pat; do
+    if [ -d "$d" ]; then
+      matched=$((matched + 1))
+      check_link "$d"
+    fi
+  done
+  if [ "$matched" -eq 0 ]; then
+    echo "配置错误：LINK_DIRS 项未匹配到任何目录：$pat" >&2
+    unmatched_link_dirs=$((unmatched_link_dirs + 1))
+  fi
+done
+shopt -u nullglob
+if [ "$unmatched_link_dirs" -gt 0 ]; then
+  echo "安装取消：配置文件中有 $unmatched_link_dirs 个无效 LINK_DIRS 项，尚未写入项目。" >&2
+  exit 2
+fi
 if [ "$link_conflicts" -gt 0 ]; then
   echo "安装取消：发现 $link_conflicts 个 skill 冲突，尚未写入项目或更改 root 指针。" >&2
   exit 1
@@ -128,11 +149,13 @@ fi
 $DRY && cat "$aris_scratch/preflight.log"
 
 run mkdir -p "$SK" "$PROJECT/.bigauto"
-$DRY || printf '%s\n' "$ROOT" > "$PROJECT/.bigauto/root"
+$DRY || printf '%s\n' "$ROOT_HOST" > "$PROJECT/.bigauto/root"
 echo "== BigAuto skills"
 for d in "$ROOT"/skills/*/; do link "${d%/}"; done
 echo "== upstream skills"
+shopt -s nullglob
 for pat in "${LINK_DIRS[@]}"; do for d in "$ROOT"/$pat; do [ ! -d "$d" ] || link "$d"; done; done
+shopt -u nullglob
 echo "== ARIS (${#ARIS_SKILLS[@]} skills via install_aris.sh)"
 if ! $DRY; then
   ARIS_ARGS[0]="$PROJECT"
@@ -142,7 +165,7 @@ fi
 if $INIT; then
   echo "== scaffold project"
   if $DRY; then echo "(dry-run) copy templates/project → $PROJECT (no overwrite)"; else
-    (cd "$ROOT/templates/project" && find . -type f ! -name .gitkeep | while read -r f; do
+    (cd "$ROOT/templates/project" && find . -type f ! -name .gitkeep ! -path './Experiment/pilot/PILOT.md' ! -path './Experiment/main/EXP_CARD.md' | while read -r f; do
       [ -e "$PROJECT/$f" ] || { mkdir -p "$PROJECT/$(dirname "$f")"; cp "$f" "$PROJECT/$f"; echo "  + $f"; }; done)
     (cd "$ROOT/templates/project" && find . -type d | while read -r d; do mkdir -p "$PROJECT/$d"; done)
   fi
@@ -151,5 +174,5 @@ cat <<MSG
 
 Done. In $PROJECT start Claude Code and say: "用 bigauto 从选题开始" (or invoke /bigauto).
 Cross-model review (ARIS reviewer): one-time setup, see docs/install.md §Reviewer.
-Repo tools (paper pool, gallery, fig QA): python "$ROOT/tools/<tool>.py" ...
+Repo tools (paper pool, gallery, fig QA): python "$ROOT_HOST/tools/<tool>.py" ...
 MSG
