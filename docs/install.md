@@ -43,6 +43,7 @@ claude mcp add codex -s user -- python3 "$HOME/bigauto/third_party/aris/mcp-serv
 | `python tools/paper_pool.py fetch && python tools/paper_pool.py build` | 重新下载 Paper Copilot 数据并重建池子 |
 | `python tools/gallery.py search "<query>" --pattern pipeline` / `fetch <id>` | 顶会 Figure 1 风格参考 |
 | `python tools/fig_qa.py <paper.pdf> --out <dir>` | 图内最小字号、图幅、裁切、逐页拼版 |
+| `python tools/prose_compare.py fetch <arXiv ID>... --out <目录>` / `compare <目录> --ours <稿子>` | 取同类摘要，对比词数、句长、数字、括号和首句 |
 | `python tools/prose_scan.py <main.tex>` | 禁用词、防御句式、段末 limitation |
 | `bash tools/imagegen_batch.sh [--backend codex\|gemini] [--reference <图片>] <图目录> [<图目录> ...]` / `python tools/crop.py` | 从各图目录的 `prompt.txt` 批量生成候选，可附风格参考；裁边并按栏宽标 dpi |
 | `python tools/vendor.py [--only name]` | 从上游刷新 `third_party/` 快照（规则在 `third_party/SOURCES.json`） |

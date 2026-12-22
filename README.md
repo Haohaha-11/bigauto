@@ -58,7 +58,7 @@ Skills are symlinked into the project's own `.claude/skills/`. Add `--dry-run` t
 
 **Experiment.** The pilot states its expected result and rejection criteria first, and they stay frozen once committed. When the results are in, you decide whether the topic goes ahead. The main experiments expand from there and are distilled into findings, each with a one-sentence claim, its evidence and its scope. Finally BigAuto simulates the strongest possible rejection and answers it point by point, with a new experiment or a revision.
 
-**Writing.** Writing starts as soon as the pilot passes and runs alongside the main experiments. The storyline comes first, and every figure and table maps to a finding.
+**Writing.** Writing starts as soon as the pilot passes and runs alongside the main experiments. Before drafting, BigAuto studies how similar papers tell their story, compares their traits with yours, and proposes two or three directions for you to choose from. The storyline comes first, and every figure and table maps to a finding.
 
 If a result overturns an earlier conclusion, the [rollback table](skills/bigauto/references/rollback.md) says which stage to return to. Nothing moves until you confirm, and the replaced files are kept in `_superseded/`.
 
@@ -115,6 +115,7 @@ These scripts also work on their own. Run them from the repository root.
 | `python tools/paper_pool.py search "<query>" --venue iclr,icml,neurips` | Finds papers by venue, year and status |
 | `python tools/gallery.py search "<query>" --pattern pipeline` | Finds reference Figure 1s; `fetch <id>` downloads them |
 | `python tools/fig_qa.py paper.pdf --out qa/` | Checks minimum font size, figure width and cropping |
+| `python tools/prose_compare.py compare refs/ --ours draft.txt` | Compares a passage with the same passage in similar papers; `fetch <arXiv ID>` downloads abstracts |
 | `python tools/prose_scan.py main.tex` | Flags banned words and defensive phrasing |
 
 The paper pool covers 2023 to 2026 and is built from Paper Copilot data. See the [pool notes](data/pool/README.md) for coverage by venue and year.

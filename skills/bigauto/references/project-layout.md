@@ -20,6 +20,7 @@
     support/                # ba-support-exp：REBUTTAL_MATRIX.md 与对应实验
     FINDINGS.md             # ba-findings
   Writing/                  # 放 GitHub
+    refs/<section>/         # 同类原文与 COMPARE.md（ba-writing）
     STORYLINE.md            # 大纲 + intro 主线的各个版本
     FIGURE_PLAN.md          # 每张图对应哪条 claim / finding
     paper/                  # 期刊模板与正文（ba-format 初始化）
