@@ -18,6 +18,7 @@ BigAuto 不重写已有的 auto-research 工具。每个环节交给目前最好
 - `references/stage-map.md`：每个环节 → ba-* skill → 上游 skill → 产物 → 过门条件 → 人的决策点。
 - `references/project-layout.md`：项目三大文件夹（Research / Experiment / Writing）和 `bigauto.yaml`。
 - `references/rollback.md`：什么情况允许退回到哪一步。
+- 写作、画图、视频用同一套做法：先找同类怎么做，再对比特征，然后提出 2–3 个方向和故事，人选定后才动手。只改一处小问题时直接改。
 - 贯穿全程的两条约束：
   - 反过度防御：`third_party/hero/RULES.md`（实验与代码），`third_party/anti-defensive-writing/skills/anti-defensive-writing/SKILL.md`（写作）。
   - 执行者不给自己打分：评审、查新、排序交给另一个模型或全新上下文（`third_party/aris/skills/shared-references/reviewer-independence.md`）。

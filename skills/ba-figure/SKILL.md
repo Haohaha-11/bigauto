@@ -19,10 +19,12 @@ description: "BigAuto 非数据图：用选定的参考图直接指导出图，�
 
 ## 步骤
 
-1. **定风格（参考范围）**
+1. **定风格：找同类 → 比特征 → 给方向 → 人选定**
    - 参考随项目走。换科研项目时，先读当前项目的方法、已有结果或可核验示例，为这张图重新找参考。用户为当前项目指定了参考图，或明确说要沿用旧图时，直接采用。继续修同一张图时复用已经选定的参考。
-   - 用 `python tools/gallery.py search "<领域 + 图的用途>" --pattern <p> --min-year 2024` 找候选，并用 `python tools/gallery.py fetch <id>...` 取图。头图可查 `teaser` / `conceptual`，方法图可查 `architecture` / `pipeline`。画廊覆盖不足时，从当前领域论文的原文取相关图。看实际图面，比较它如何呈现当前项目的证据，再给用户选风格。需要独立比较时，见 `third_party/aris/skills/shared-references/taste-calibration.md`。
-   - 在 `Writing/figures/<name>/STYLE.md` 记下参考的出处、图号或画廊 ID，以及具体借鉴点。例如“用荧光标记直接指向原句，按同样的列逐项比较三种判定”。参考里的论文内容和结果不移植到当前研究。跨项目示例见 [PiVoT 引用核验图](references/cross-project-example.md)。
+   - 用 `python tools/gallery.py search "<领域 + 图的用途>" --pattern <p> --min-year 2024` 找候选，并用 `python tools/gallery.py fetch <id>...` 取图。头图可查 `teaser` / `conceptual`，方法图可查 `architecture` / `pipeline`。画廊覆盖不足时，从当前领域论文的原文取相关图。看实际图面，候选多时拼成一张大图一起看。需要独立比较时，见 `third_party/aris/skills/shared-references/taste-calibration.md`。
+   - 比特征：对挑出的 5–8 张，逐张看它用什么画面承载论点、放了哪些真实内容、文字有多少、颜色各表示什么、视线怎么走。已有旧图时把旧图放进来一起比，列出 3–5 个最大的差别。
+   - 给方向：提 2–3 个，每个写清读者第一眼看到什么、用什么画面讲、借了哪张图的哪种表达，附一张草图或首版，并给出推荐。**人选定后再细画。**改已有的图、方向没有争议时，直接定点修改。
+   - 在 `Writing/figures/<name>/STYLE.md` 记下比较结论、选定的方向和参考的出处、图号或画廊 ID，以及具体借鉴点。例如“用荧光标记直接指向原句，按同样的列逐项比较三种判定”。参考里的论文内容和结果不移植到当前研究。跨项目示例见 [PiVoT 引用核验图](references/cross-project-example.md)。
 2. **出图：先选画法，再选画手**
    - 两种画法。文字、箭头和真实内容多的图（流程图、机制图、文件示意）优先**用代码画**，SVG 或 HTML 都行，字和连线能逐个控制，画完就是矢量。需要插画质感、实物或场景的图**用模型生图**，再走第 3 步。两者可以混用，例如只让模型画局部素材。
    - 画手不限定，用当前能用的。一个不可用就换另一个，不因此停下：

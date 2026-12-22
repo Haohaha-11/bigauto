@@ -97,7 +97,7 @@ The orchestrator, [`bigauto`](skills/bigauto/SKILL.md), tracks where the project
 
 ## Figures
 
-Diagrams never start from a blank page. `ba-figure` first asks what the reader should see, then looks for references among 3,449 Figure 1s from top venues. You choose the style. It then generates the figure, checks every label, and delivers a PDF and an editable PPTX. `ba-plot` draws data plots in matplotlib, following the style of a reference figure.
+Diagrams never start from a blank page. `ba-figure` first asks what the reader should see, then looks for references among 3,449 Figure 1s from top venues, compares how they make their point, and proposes two or three directions. You choose one. It then draws the figure, checks every label, and delivers a PDF and an editable PPTX. `ba-plot` draws data plots in matplotlib, following the style of a reference figure.
 
 The three figures on this page also started from gallery references. The [figure notes](docs/assets/STYLE.md) say what each one borrows. Their topic and curves are illustrative.
 
