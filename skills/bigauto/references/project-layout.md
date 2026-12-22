@@ -25,6 +25,7 @@
     paper/                  # 期刊模板与正文（ba-format 初始化）
     figures/<name>/         # 每张图一个目录：参考、prompt、候选、成品、qa
     tables/                 # 表的数据与 .tex
+    video/<name>/           # ba-video（可选）：VIDEO.md、样片、成片、源码
 ```
 
 ARIS 的产物（`IDEA_REPORT.md`、`refine-logs/`、`EXPERIMENT_PLAN.md`、`EXPERIMENT_LOG.md`、`.aris/`）默认写在项目根目录，保持原样；BigAuto 的文件引用它们，不搬动。
@@ -40,7 +41,7 @@ budget:
   api: <e.g. no limit / 500 CNY / unknown>
   data: <e.g. public datasets / unknown>
 stage: topic | survey | converge | deepread | pilot | main-exp | findings | support-exp | format | writing
-# 写作阶段的 figure / plot / table 属 writing 下的子任务，也可在 gates 中单独记 stage: figure / plot / table
+# 写作阶段的 figure / plot / table 属 writing 下的子任务，也可在 gates 中单独记 stage: figure / plot / table；可选的宣传片记 stage: video
 gates:            # 每过一个门追加一条
   - stage: converge
     passed: 2026-11-12

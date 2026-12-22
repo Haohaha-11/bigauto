@@ -28,6 +28,7 @@ BigAuto 不重写已有的 auto-research 工具。每个环节交给目前最好
 选题和调研   ba-topic → ba-survey（贯穿）→ ba-converge → ba-deepread
 实验         ba-pilot → ba-main-exp → ba-findings → ba-support-exp
 写作和图表   ba-format（先定模板）· ba-writing（预实验后即可开始）· ba-figure · ba-plot · ba-table
+宣传（可选） ba-video（宣传片、video demo，可单独使用）
 贯穿         ba-robust（长任务、续跑、远程机器）
 ```
 
@@ -57,6 +58,7 @@ BigAuto 不重写已有的 auto-research 工具。每个环节交给目前最好
 | ba-findings | 哪些 finding 进正文 |
 | ba-writing | 故事线定稿（大纲、intro 主线） |
 | ba-figure | 选定头图/主图风格 |
+| ba-video（可选） | 受众与参考片、素材范围、立意与全文文案、样片 |
 | 任意环节 | 回退 |
 
 ## 不做的事

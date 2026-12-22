@@ -91,6 +91,7 @@ If the only answer is "the result is stable", the experiment stays out of the ma
 | Diagrams | [`ba-figure`](skills/ba-figure/SKILL.md) | `Writing/figures/<name>/` | the style |
 | Plots | [`ba-plot`](skills/ba-plot/SKILL.md) | `Writing/figures/<name>/` | |
 | Tables | [`ba-table`](skills/ba-table/SKILL.md) | `Writing/tables/` | |
+| Demo video (optional) | [`ba-video`](skills/ba-video/SKILL.md) | `Writing/video/<name>/` | the audience and references, footage, script and sample |
 
 The orchestrator, [`bigauto`](skills/bigauto/SKILL.md), tracks where the project stands and handles the ninth decision, rolling back. [`ba-robust`](skills/ba-robust/SKILL.md) covers resuming long jobs, remote machines and session handoff. The [stage map](skills/bigauto/references/stage-map.md) lists the upstream skills each stage calls and the conditions for passing it.
 
@@ -99,6 +100,10 @@ The orchestrator, [`bigauto`](skills/bigauto/SKILL.md), tracks where the project
 Diagrams never start from a blank page. `ba-figure` first asks what the reader should see, then looks for references among 3,449 Figure 1s from top venues. You choose the style. It then generates the figure, checks every label, and delivers a PDF and an editable PPTX. `ba-plot` draws data plots in matplotlib, following the style of a reference figure.
 
 The three figures on this page also started from gallery references. The [figure notes](docs/assets/STYLE.md) say what each one borrows. Their topic and curves are illustrative.
+
+## Demo video
+
+`ba-video` is an optional stage for launch films and demo videos, and it also works without a paper project. It goes in five steps: audience and goal, reference films, footage, message and script, then a short sample before frame-by-frame edits. The full film is rendered only after you approve the script. The rules come from [making two launch films](skills/ba-video/references/retro.md). Its sign-offs are separate from the nine decisions above.
 
 ## Tools
 

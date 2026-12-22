@@ -32,6 +32,12 @@
 | 数据图 | ba-plot | `figmirror`（按参考图风格出 matplotlib） | `ccfa:ccf-visual-composer`（python-plot-recipes）、`aris:paper-figure`、`scienceplots`、`styles/bigauto.mplstyle` | `Writing/figures/<name>/` | 每图一个对比、`tools/fig_qa.py` | — |
 | 表 | ba-table | `ccfa:ccf-paper-writer` 的 `references/table-style-guide.md` | `ccfa:ccf-visual-composer` 的 `references/figure-table-layout.md` | `Writing/tables/` | booktabs、caption 首句结论 | 主表 / 次表 |
 
+## 宣传（可选）
+
+| 环节 | skill | 主路由 | 辅助 | 产物 | 过门 | 人 |
+|---|---|---|---|---|---|---|
+| 宣传片 / video demo | ba-video | 五步流程（受众 → 参考片 → 素材 → 立意和脚本 → 样片与逐帧改） | `skills/ba-video/assets/VIDEO.md`、`skills/ba-video/references/retro.md` | `Writing/video/<name>/` | 文案确认后才渲染全片；定稿清单逐项核对 | 受众与参考片、素材、文案、样片 |
+
 ## 贯穿
 
 | 环节 | skill | 主路由 | 辅助 |

@@ -2,6 +2,8 @@
 
 <!-- 2026-11-20 补充：初步选题的公开检索范围扩展到 AAAI、ACL、CVPR、ECCV、EMNLP、ICCV、ICLR、ICML、NeurIPS、NAACL 及主要会议集合；Paper Copilot 负责会议版图，papers.cool 负责近期发现，arXiv 负责可核验预印本和入库。 -->
 
+<!-- 2026-12-22 补充：用户要求加入 video demo 部分，供以后做宣传片使用。五步流程（受众和目标、参考片、素材范围、立意和脚本、先样片再逐帧改）由用户确认，对应 skills/ba-video。飞书原文尚无此节，重新导出时保留本条。 -->
+
 # BigAuto 需求：对环节体验的思考（飞书原文）
 
 <callout emoji="🥖">
