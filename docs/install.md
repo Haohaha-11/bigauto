@@ -29,7 +29,9 @@ claude mcp add codex -s user -- python3 "$HOME/bigauto/third_party/aris/mcp-serv
 
 ## 3. 生图
 
-- 非数据图第 2 步用本机 Codex 的 image gen：`aris:paper-illustration-image2`（需要 `third_party/aris/mcp-servers/codex-image2`，配置见其 README），或 `handoff-skills/paperbanana`（直接调用 `codex exec`）。
+- 非数据图可以由 Claude、Codex 或 Gemini 来画，有一个能用就行。Claude 直接写 SVG / HTML，不需要额外配置。
+- Codex 用本机 image gen：`aris:paper-illustration-image2`（需要 `third_party/aris/mcp-servers/codex-image2`，配置见其 README），或 `handoff-skills/paperbanana`（直接调用 `codex exec`）。
+- Gemini 用 Antigravity CLI：装好并登录 `agy`，运行 `bash tools/imagegen_batch.sh --backend gemini ...`。脚本只为这次会话放行 `ls`、`cp`、`sips` 等保存图片要用的命令。
 - 后台调用 `codex exec` 必须 `< /dev/null`，否则会卡在读 stdin；生成的图在 `~/.codex/generated_images/`（v1 经验）。
 - PaperBanana 上游的独立运行入口需要 OpenRouter 或 Google API key，BigAuto 默认不用它。
 
@@ -42,11 +44,11 @@ claude mcp add codex -s user -- python3 "$HOME/bigauto/third_party/aris/mcp-serv
 | `python tools/gallery.py search "<query>" --pattern pipeline` / `fetch <id>` | 顶会 Figure 1 风格参考 |
 | `python tools/fig_qa.py <paper.pdf> --out <dir>` | 图内最小字号、图幅、裁切、逐页拼版 |
 | `python tools/prose_scan.py <main.tex>` | 禁用词、防御句式、段末 limitation |
-| `bash tools/imagegen_batch.sh [--reference <图片>] <图目录> [<图目录> ...]` / `python tools/crop.py` | 从各图目录的 `prompt.txt` 批量生成候选，可附风格参考；裁边并按栏宽标 dpi |
+| `bash tools/imagegen_batch.sh [--backend codex\|gemini] [--reference <图片>] <图目录> [<图目录> ...]` / `python tools/crop.py` | 从各图目录的 `prompt.txt` 批量生成候选，可附风格参考；裁边并按栏宽标 dpi |
 | `python tools/vendor.py [--only name]` | 从上游刷新 `third_party/` 快照（规则在 `third_party/SOURCES.json`） |
 | `python tools/check_refs.py` | 检查 skill 和文档里引用的路径都存在 |
 
-批量生图用 PATH 上的本机 Codex CLI，也可通过 `CODEX_BIN` 指定。图形工具依赖 `PyMuPDF`、`Pillow` 或 `matplotlib`，论文池工具使用标准库。
+批量生图用 PATH 上的 Codex CLI 或 Antigravity CLI（`agy`），路径可通过 `CODEX_BIN`、`AGY_BIN` 指定，默认后端可用 `IMAGEGEN_BACKEND` 指定。图形工具依赖 `PyMuPDF`、`Pillow` 或 `matplotlib`，论文池工具使用标准库。
 
 ## 5. Codex
 

@@ -25,7 +25,7 @@ Open-source skills can already check novelty, run experiments, write papers and 
 
 ## Quick start
 
-You need Claude Code, Python 3.10 or later, and a logged-in Codex CLI, which handles cross-model review and image generation. Compiling papers also needs LaTeX.
+You need Claude Code, Python 3.10 or later, and a logged-in Codex CLI for cross-model review. Figures can be drawn by Claude, Codex or Gemini, whichever you have. Compiling papers also needs LaTeX.
 
 ```bash
 git clone https://github.com/Haohaha-11/bigauto ~/bigauto

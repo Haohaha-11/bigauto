@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 
 usage() {
-  echo 'Usage: bash tools/imagegen_batch.sh [--reference IMAGE ...] FIGURE_DIR [FIGURE_DIR ...]'
+  echo 'Usage: bash tools/imagegen_batch.sh [--backend codex|gemini] [--reference IMAGE ...] FIGURE_DIR [FIGURE_DIR ...]'
+  echo 'Backends: codex (Codex CLI, CODEX_BIN) or gemini (Antigravity CLI agy, AGY_BIN). Default: IMAGEGEN_BACKEND, else whichever is installed, codex first.'
   echo 'Provide --reference once per image to attach the same style references to these runs.'
   echo 'Each directory needs a prompt.txt requesting candidate-1.png through candidate-3.png.'
 }
@@ -13,7 +14,17 @@ fi
 
 references=()
 reference_args=()
-while [[ ${1:-} == --reference ]]; do
+backend=${IMAGEGEN_BACKEND:-}
+while [[ ${1:-} == --reference || ${1:-} == --backend ]]; do
+  if [[ $1 == --backend ]]; then
+    if [[ $# -lt 2 ]]; then
+      echo '--backend needs codex or gemini.' >&2
+      exit 2
+    fi
+    backend=$2
+    shift 2
+    continue
+  fi
   if [[ $# -lt 2 || ! -s $2 || ! -f $2 || ! -r $2 ]]; then
     echo 'Each --reference needs a readable, nonempty image file.' >&2
     exit 2
@@ -49,10 +60,53 @@ resolve_bin() {
 }
 
 codex_bin=$(resolve_bin "${CODEX_BIN:-codex}")
-if ! command -v "$codex_bin" >/dev/null; then
-  echo 'Local Codex CLI not found on PATH or at CODEX_BIN.' >&2
-  exit 2
+agy_bin=$(resolve_bin "${AGY_BIN:-agy}")
+if [[ -z $backend ]]; then
+  backend=codex
+  if ! command -v "$codex_bin" >/dev/null && command -v "$agy_bin" >/dev/null; then
+    backend=gemini
+  fi
 fi
+case $backend in
+  codex)
+    if ! command -v "$codex_bin" >/dev/null; then
+      echo 'Local Codex CLI not found on PATH or at CODEX_BIN.' >&2
+      exit 2
+    fi ;;
+  gemini)
+    if ! command -v "$agy_bin" >/dev/null; then
+      echo 'Antigravity CLI (agy) not found on PATH or at AGY_BIN.' >&2
+      exit 2
+    fi ;;
+  *)
+    echo "Unknown backend: $backend (use codex or gemini)." >&2
+    exit 2 ;;
+esac
+
+agy_settings='{"permissions":{"allow":["command(ls)","command(file)","command(cp)","command(mv)","command(sips)","command(convert)","command(magick)"]}}'
+
+# Each backend must read the reference images themselves, not just their names.
+generate() {
+  if [[ $backend == codex ]]; then
+    "$codex_bin" exec --sandbox workspace-write -C "$PWD" --skip-git-repo-check ${reference_args[@]+"${reference_args[@]}"} -- "$prompt"
+    return
+  fi
+  local request=$prompt index=0 reference copy
+  rm -rf -- .imagegen-refs
+  if (( ${#references[@]} )); then
+    mkdir .imagegen-refs || return 1
+    request+=$'\n\nReference images. Pass every one of these files to the image generation tool as an input image:'
+    for reference in "${references[@]}"; do
+      index=$((index + 1))
+      copy=".imagegen-refs/$index-$(basename -- "$reference")"
+      cp -- "$reference" "$copy" || return 1
+      request+=$'\n'"$PWD/$copy"
+    done
+  fi
+  request+=$'\n\nThe current directory is '"$PWD"$'. Run each shell command on its own, without chaining, and use only ls, file, cp, mv, sips, convert or magick.'
+  # Headless agy denies shell commands; allow just what saving the images needs.
+  "$agy_bin" --mode accept-edits --add-dir "$PWD" --settings "$agy_settings" -p "$request"
+}
 
 if command -v sha256sum >/dev/null; then
   checksum=(sha256sum)
@@ -146,7 +200,7 @@ run_figure() (
   fi
   # The same prompt with a changed reference must produce a fresh candidate set.
   reference_hashes=()
-  for reference in "${references[@]}"; do
+  for reference in ${references[@]+"${references[@]}"}; do
     reference_hash=$("${checksum[@]}" < "$reference") || exit 1
     reference_hashes+=("${reference_hash%% *}")
   done
@@ -155,6 +209,7 @@ run_figure() (
   fi
   digest=$({
     printf '%s' "$prompt"
+    if [[ $backend != codex ]]; then printf '\0backend=%s' "$backend"; fi
     if (( ${#reference_hashes[@]} )); then
       printf '\0%s' "${reference_hashes[@]}"
     fi
@@ -179,13 +234,12 @@ run_figure() (
     echo "$directory: previous outputs saved in $backup"
   fi
 
-  if ! "$codex_bin" exec --sandbox workspace-write -C "$PWD" --skip-git-repo-check "${reference_args[@]}" -- "$prompt" \
-      </dev/null >run.log 2>&1; then
-    echo "$directory: local Codex failed; see run.log" >&2
+  if ! generate </dev/null >run.log 2>&1; then
+    echo "$directory: $backend backend failed; see run.log, or retry with another --backend" >&2
     exit 1
   fi
   if ! complete; then
-    echo "$directory: Codex exited without three valid PNG candidates; see run.log" >&2
+    echo "$directory: $backend exited without three valid PNG candidates; see run.log" >&2
     exit 1
   fi
   printf '%s\n' "$digest" >"$stamp" || exit 1

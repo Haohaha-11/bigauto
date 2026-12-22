@@ -11,13 +11,14 @@ import unittest
 from PIL import Image
 
 ROOT=Path(__file__).resolve().parents[1]
-BASH=Path('C:/Program Files/Git/bin/bash.exe')
+# On Windows plain `bash` may be WSL, so use Git Bash there.
+BASH=Path('C:/Program Files/Git/bin/bash.exe') if os.name=='nt' else Path(shutil.which('bash') or '/bin/bash')
 
 def bash_path(path):
     value=str(path).replace('\\','/')
     return '/' + value[0].lower() + value[2:] if len(value)>1 and value[1]==':' else value
 
-@unittest.skipUnless(BASH.exists(), 'Git Bash required for batch shell tests')
+@unittest.skipUnless(BASH.exists(), 'Bash required for batch shell tests')
 class BatchTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory(); self.root=Path(self.temp.name)
@@ -33,8 +34,9 @@ class BatchTests(unittest.TestCase):
         elif mode=='partial': body=f"printf '%s' '{data}' | base64 -d > candidate-1.png"
         else: body='exit 7'
         self.mock.write_text('#!/usr/bin/env bash\nprintf "run\\n" >> calls.txt\n'+body+'\n',encoding='utf-8')
+        self.mock.chmod(0o755)
     def run_batch(self,*args):
-        env=os.environ.copy();env['CODEX_BIN']=bash_path(self.mock);env['PYTHON_BIN']=sys.executable.replace('\\','/')
+        env=os.environ.copy();env['CODEX_BIN']=env['AGY_BIN']=bash_path(self.mock);env.pop('IMAGEGEN_BACKEND',None);env['PYTHON_BIN']=sys.executable.replace('\\','/')
         return subprocess.run([str(BASH),str(ROOT/'tools/imagegen_batch.sh').replace('\\','/'),*map(str,args),str(self.figure).replace('\\','/')],env=env,capture_output=True,text=True,encoding='utf-8')
     def test_text_named_png_must_fail(self):
         self.fake('text'); result=self.run_batch()
@@ -51,6 +53,25 @@ class BatchTests(unittest.TestCase):
         self.assertEqual(result.returncode,0,result.stdout+result.stderr)
         self.assertEqual((self.figure/'calls.txt').read_text().count('run'),2)
         self.assertEqual(len(list(self.figure.glob('.imagegen-previous.*'))),1)
+    def test_gemini_backend_gets_reference_copy_and_scoped_permissions(self):
+        self.fake();ref=self.root/'style ref.png';ref.write_bytes(self.png)
+        self.mock.write_text(self.mock.read_text(encoding='utf-8')+'printf "%s\\n" "$@" > args.txt\n',encoding='utf-8')
+        args=('--backend','gemini','--reference',str(ref).replace('\\','/'))
+        result=self.run_batch(*args)
+        self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+        sent=(self.figure/'args.txt').read_text(encoding='utf-8')
+        self.assertIn('.imagegen-refs/1-style ref.png',sent)
+        self.assertIn('command(cp)',sent)
+        self.assertNotIn('dangerously',sent)
+        self.assertEqual((self.figure/'.imagegen-refs/1-style ref.png').read_bytes(),self.png)
+        self.assertEqual(self.run_batch(*args).returncode,0)
+        self.assertEqual((self.figure/'calls.txt').read_text().count('run'),1)
+        self.assertEqual(self.run_batch('--reference',str(ref).replace('\\','/')).returncode,0)
+        self.assertEqual((self.figure/'calls.txt').read_text().count('run'),2)
+    def test_unknown_backend_is_rejected(self):
+        self.fake();result=self.run_batch('--backend','nope')
+        self.assertEqual(result.returncode,2,result.stdout+result.stderr)
+        self.assertFalse((self.figure/'calls.txt').exists())
     def test_partial_and_cli_failure_never_stamp_success(self):
         for mode in ['partial','failure']:
             self.fake(mode); result=self.run_batch()
@@ -122,6 +143,7 @@ class BatchTests(unittest.TestCase):
         self.fake()
         py_wrap = self.root / 'pywrap.sh'
         py_wrap.write_text(f'#!/usr/bin/env bash\nexec "{sys.executable.replace(chr(92), "/")}" "$@"\n', encoding='utf-8')
+        py_wrap.chmod(0o755)
         env = os.environ.copy()
         env['CODEX_BIN'] = r'.\mock.sh'
         env['PYTHON_BIN'] = './pywrap.sh'

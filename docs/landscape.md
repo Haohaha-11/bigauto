@@ -7,7 +7,7 @@
 1. **流程骨架用 ARIS**。它覆盖从找 idea 到 rebuttal 的完整链路（87 个 skill、W1–W6 工作流），并且已经做了飞书里提到的"对抗"和"小实验"：跨模型评审、`kill-argument`、`idea-discovery` 里的 pilot、五层审计链、`research-wiki` 持久知识库、可续跑的运行状态。
 2. **写作和故事线用 CCFA**。故事线蓝图、自然语言写作（humanization）、160+ 个会议模板、投稿检查是它的强项。
 3. **反过度防御用 HERO + anti-defensive-writing**。前者针对实验与代码里的过度认证（Hashing / Edge cases / Rubrics / Overbuild），后者针对论文里的防御性写作（新闻发布会原则）。这正是飞书"主实验不要陷入过分论证"和"千万不要防御性写作"的两半。
-4. **图表没有一个现成方案能单独覆盖**，要组合：topconf-gallery 定风格 → Codex image gen 生图（ARIS image2 或交接包 paperbanana）→ CCFA visual-composer / draw-in-method 矢量化成 PDF 和 PPT；数据图用 FigMirror 按参考图风格出 matplotlib。
+4. **图表没有一个现成方案能单独覆盖**，要组合：topconf-gallery 定风格 → Codex 或 Gemini 生图、Claude 用代码画（ARIS image2 或交接包 paperbanana）→ CCFA visual-composer / draw-in-method 矢量化成 PDF 和 PPT；数据图用 FigMirror 按参考图风格出 matplotlib。
 5. **范围和品味要外部池子**。Paper Copilot（paperlists）提供三大会的录用、等级和审稿分，papers.cool 提供每日新文；BigAuto 把前者压成 `data/pool/top3.jsonl.gz`，用作选题范围和评审锚点。
 6. **BigAuto 自己补的是上游都没有的**：环节之间的产物契约、飞书里定下的规则（收敛五条、展开门、findings 三段式、统计检验需同意、回退表、制图三步）、人的决策点。
 
