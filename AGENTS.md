@@ -7,4 +7,4 @@ For agents working on this repo (not on a research project that uses it).
 - A ba-* skill routes to upstream skills (`aris:<name>` = `third_party/aris/skills/<name>/SKILL.md`, `ccfa:<name>` = `third_party/ccfa/<name>/`). If you reference a new ARIS skill, add it to `profiles/default.sh`.
 - After editing skills or docs, run `python tools/check_refs.py` (all referenced paths and skill names must exist).
 - Test installation in a scratch directory: `bash tools/install.sh <tmp_project> --init`, never in the user's real projects without being asked.
-- User-facing text in this repo is Chinese; skill descriptions mix Chinese triggers with English.
+- `README.md` and its figures are English. Other user-facing text in this repo is Chinese; skill descriptions mix Chinese triggers with English.
