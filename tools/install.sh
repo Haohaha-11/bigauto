@@ -70,14 +70,14 @@ check_link() {  # check_link <src_dir>; preflight must not mutate the project.
   local dst="$SK/$name"
   if [ -L "$dst" ] && [ "$(readlink "$dst")" = "$src" ]; then return 0; fi
   if [ -e "$dst" ] || [ -L "$dst" ]; then
-    echo "安装冲突：$name 的目标不是本仓库链接：$dst；请核对并保留已有内容。" >&2
+    echo "安装冲突：$name 的目标不是本仓库链接：${dst}；请核对并保留已有内容。" >&2
     link_conflicts=$((link_conflicts + 1))
   fi
 }
 for d in "$ROOT"/skills/*/; do check_link "${d%/}"; done
 unmatched_link_dirs=0
 shopt -s nullglob
-for pat in "${LINK_DIRS[@]}"; do
+for pat in ${LINK_DIRS[@]+"${LINK_DIRS[@]}"}; do
   matched=0
   for d in "$ROOT"/$pat; do
     if [ -d "$d" ]; then
@@ -154,7 +154,7 @@ echo "== BigAuto skills"
 for d in "$ROOT"/skills/*/; do link "${d%/}"; done
 echo "== upstream skills"
 shopt -s nullglob
-for pat in "${LINK_DIRS[@]}"; do for d in "$ROOT"/$pat; do [ ! -d "$d" ] || link "$d"; done; done
+for pat in ${LINK_DIRS[@]+"${LINK_DIRS[@]}"}; do for d in "$ROOT"/$pat; do [ ! -d "$d" ] || link "$d"; done; done
 shopt -u nullglob
 echo "== ARIS (${#ARIS_SKILLS[@]} skills via install_aris.sh)"
 if ! $DRY; then
